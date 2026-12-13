@@ -358,9 +358,10 @@ svg { display: block; }
 
 /* ── The story: first launch, one page at a time ────────────────────────── */
 
-/* The story is the screen: it fills it. On every page the scene takes what is
-   left once the words have their room, so a short phone gets a shorter scene
-   rather than a page to scroll. */
+/* The story is the screen: it fills it. Every page reads top to bottom: the
+   promise first, then the scene showing it. The scene takes what is left once
+   the words have their room, so a short phone gets a shorter scene rather
+   than a page to scroll. */
 .screen--story { overflow: hidden; }
 .screen--story .screen__inner { height: 100%; max-width: none; padding: 0; }
 .screen--story .screen__body { height: 100%; gap: 0; }
@@ -396,11 +397,11 @@ svg { display: block; }
 .story__content {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
   height: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 6px 20px 0;
+  padding: 10px 20px 0;
 }
 .story__content > .scene { flex: 1; min-height: 240px; }
 
@@ -417,13 +418,15 @@ svg { display: block; }
   margin: 10px 0 0;
   font-size: 16px;
   line-height: 1.45;
-  color: var(--on-surface-variant-low);
+  color: var(--on-surface-variant);
   text-wrap: pretty;
 }
 .hl { color: var(--primary); }
+/* Blue ticks are blue: the colour the user already knows them by. */
+.story__page--blue .hl { color: var(--info); }
 
 /* The words of a page arrive a moment after the page does. */
-.story__words { opacity: 0.3; transform: translate3d(0, 10px, 0); transition: opacity 0.45s ease, transform 0.45s var(--ease); }
+.story__words { opacity: 0.3; transform: translate3d(0, -8px, 0); transition: opacity 0.45s ease, transform 0.45s var(--ease); }
 .story__page.is-active .story__words { opacity: 1; transform: none; }
 
 .story__dots { flex: none; display: flex; justify-content: center; gap: 6px; padding: 22px 0 0; }
@@ -463,6 +466,8 @@ svg { display: block; }
 /* Tighter inside a card than on a page of its own. */
 .feature__stage .chat__body { gap: 8px; padding: 12px 14px; }
 .feature__stage .chat__head { padding: 10px 14px; }
+.feature__stage .scene--deleted .bubble--deleted + .bubble--deleted { display: none; }
+.feature__stage .kept__photo { width: 48px; height: 48px; }
 
 .feature__body { display: flex; align-items: center; gap: 12px; padding: 14px 16px 16px; }
 .feature__text { flex: 1; min-width: 0; }
@@ -528,6 +533,8 @@ svg { display: block; }
 .avatar--tertiary { background: var(--tertiary-container); color: var(--tertiary); }
 .avatar--info { background: var(--info-container); color: var(--info); }
 .avatar--secondary { background: var(--surface-container); color: var(--secondary); }
+/* A real person's photo in the same circle. */
+.avatar--photo { object-fit: cover; background: var(--surface-variant-low); }
 
 /* A chat: who it is with, then the messages. */
 .chat__head { flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--outline); }
@@ -568,6 +575,11 @@ svg { display: block; }
 }
 .kept__tag { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
 .kept__tag .icon { width: 14px; height: 14px; stroke-width: 2.2; }
+/* The recovered words, with the photo that was deleted alongside them. */
+.scene--deleted .kept { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 6px; align-items: center; }
+.scene--deleted .kept__tag,
+.scene--deleted .kept__text { grid-column: 1; }
+.kept__photo { grid-column: 2; grid-row: 1 / span 2; width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #c9b58a; }
 .kept--row { flex-direction: row; align-items: center; gap: 12px; padding: 12px; }
 .kept__thumb { flex: none; width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: #3a2416; }
 .kept__side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
@@ -625,6 +637,7 @@ svg { display: block; }
 .scene[data-beat='0'] .status__bars b { transition: none; }
 .status__top { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .status__top .avatar { width: 30px; height: 30px; font-size: 13px; background: #101215; }
+.status__top .avatar--photo { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9); }
 .chip {
   display: inline-flex;
   align-items: center;
@@ -651,8 +664,132 @@ svg { display: block; }
 .save .icon { width: 16px; height: 16px; stroke-width: 2.2; }
 .save.is-on { background: var(--primary); }
 
+/* Watching a status: on the owner's side the count of who saw it stays at 0. */
+.scene--status_anon,
+.scene--status_hd,
+.scene--profile { padding: 10px; }
+.unseen {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-radius: 18px;
+  background: var(--surface-container);
+  color: var(--on-surface);
+  box-shadow: var(--shadow-float);
+}
+.unseen__label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant-low);
+}
+.unseen__count { display: flex; align-items: center; gap: 12px; }
+.unseen__icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-variant-low);
+  color: var(--on-surface-variant);
+}
+.unseen__icon .icon { width: 22px; height: 22px; }
+.unseen__text { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.unseen__zero { font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.unseen__never {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--primary-container);
+  color: var(--primary-bold);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.unseen__never .icon { width: 18px; height: 18px; color: var(--primary); }
+
+/* Saving a status: the badge that says it kept its quality. */
+.chip--hd { padding: 5px 10px; background: var(--primary); color: #fff; font-weight: 800; letter-spacing: 0.06em; }
+.quality {
+  align-self: center;
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(16, 18, 21, 0.72);
+  font-size: 13px;
+  font-weight: 600;
+}
+.quality .icon { width: 15px; height: 15px; stroke-width: 2.4; color: var(--primary); }
+.quality + .save { margin-top: 0; }
+
+/* A profile photo, large, with the way to keep it under it. */
+.profile { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.profile__frame { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 20px; background: #7a3b2a; }
+.profile__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.profile__frame .chip--hd { position: absolute; top: 12px; inset-inline-end: 12px; }
+.profile__row { flex: none; display: flex; align-items: center; gap: 12px; padding: 0 6px 6px; }
+.profile__row .chat__who { flex: 1; min-width: 0; }
+.save--solid { align-self: center; margin: 0; background: var(--primary-container); color: var(--primary-bold); }
+.save--solid.is-on { background: var(--primary); color: #fff; }
+
+/* How the user looks to others: no "online", the last seen left as it was. */
+.now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--surface-variant-low);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.now small { margin-inline-start: auto; font-size: 12px; color: var(--on-surface-variant-low); }
+.now__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: now-pulse 1.6s ease-out infinite; }
+@keyframes now-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(var(--primary-rgb), 0.55); }
+  100% { box-shadow: 0 0 0 8px rgba(var(--primary-rgb), 0); }
+}
+.scene--online { justify-content: center; gap: 18px; padding: 18px 16px; }
+.scene--online .seen { align-items: stretch; }
+.scene--online .seen__label { align-self: center; padding: 0; }
+.presence {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 20px 14px 18px;
+  border: 1px solid var(--outline);
+  border-radius: 18px;
+}
+.presence__face { position: relative; margin-bottom: 8px; }
+.presence__photo { width: 92px; height: 92px; }
+.presence__dot {
+  position: absolute;
+  bottom: 4px;
+  inset-inline-end: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid var(--surface-container);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.presence__dot.is-on { opacity: 0; transform: scale(0.4); }
+.presence__name { font-size: 18px; font-weight: 700; }
+.presence__status { font-size: 14px; color: var(--on-surface-variant-low); text-align: center; }
+.presence__status > * { justify-content: center; }
+.presence__online { color: var(--primary); font-weight: 600; }
+
 /* Ghost mode, and what the other side sees. */
-.scene--ticks { justify-content: center; gap: 22px; padding: 22px 16px; }
+.chat__body--ticks { gap: 20px; }
 .ghost {
   display: flex;
   align-items: center;
@@ -1319,6 +1456,27 @@ svg { display: block; }
   .story__words { align-self: center; flex: 1; }
   .story__title { font-size: 22px; }
   .cta { min-height: 44px; padding: 10px 20px; }
+}
+
+/* Shorter phones: the scenes tighten up, and drop what only fills them out —
+   the second deleted message, the chat line above Ghost mode — so what makes
+   the point is never cut off. */
+@media (max-height: 760px) {
+  .story__content { gap: 18px; }
+  .story__content .chat__head { padding: 10px 14px; }
+  .story__content .chat__body { gap: 8px; padding: 12px 14px; }
+  .scene--deleted .bubble--deleted + .bubble--deleted { display: none; }
+  .kept__photo { width: 52px; height: 52px; }
+  .chat__body--ticks > .bubble:first-child { display: none; }
+  .chat__body--ticks { gap: 14px; }
+  .ghost { padding: 10px 12px; }
+  .scene--online { gap: 12px; padding: 12px 14px; }
+  .presence { padding: 12px 12px 10px; }
+  .presence__face { margin-bottom: 4px; }
+  .presence__photo { width: 64px; height: 64px; }
+  .presence__dot { width: 16px; height: 16px; bottom: 2px; inset-inline-end: 2px; }
+  .unseen { gap: 8px; padding: 10px 12px 12px; }
+  .unseen__zero { font-size: 32px; }
 }
 
 /* Small phones: the scene gives way to the words. */

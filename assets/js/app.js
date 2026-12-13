@@ -303,12 +303,42 @@
     );
   }
 
-  function chatHead(name, tone) {
+  /**
+   * Someone's picture: their photo when assets/img/onboarding/people/ has one
+   * (`face` is its file name), else their initial on a tinted circle.
+   */
+  function avatar(name, tone, face, extraClass) {
+    if (face) {
+      return '<img class="avatar avatar--photo ' + (extraClass || '') + '" src="assets/img/onboarding/people/' + face + '.jpg" alt="" decoding="async">';
+    }
+    return '<span class="avatar avatar--' + tone + ' ' + (extraClass || '') + '">' + name.charAt(0) + '</span>';
+  }
+
+  function chatHead(name, tone, face) {
     return (
       '<span class="chat__head">' +
-      '<span class="avatar avatar--' + tone + '">' + name.charAt(0) + '</span>' +
+      avatar(name, tone, face) +
       '<span class="chat__who"><b>' + name + '</b><small>' + text('ob_online') + '</small></span>' +
       '</span>'
+    );
+  }
+
+  /** The switch that turns Ghost mode on at beat `on`. */
+  function ghostRow(on) {
+    return (
+      '<span class="ghost" data-on="' + on + '">' +
+      '<span class="ghost__icon">' + icon('ghost') + '</span>' +
+      '<span class="ghost__text"><b>' + text('toolbar_ghost_title') + '</b>' + swap(text('ob_off'), text('ob_on'), on) + '</span>' +
+      '<span class="switch" data-on="' + on + '"><i></i></span>' +
+      '</span>'
+    );
+  }
+
+  /** A status's progress bars and who posted it, over the photo. */
+  function statusTop(name, face, chip) {
+    return (
+      '<span class="status__bars"><i></i><i><b></b></i><i></i></span>' +
+      '<span class="status__top">' + avatar(name, 'secondary', face) + '<b>' + name + '</b>' + (chip || '') + '</span>'
     );
   }
 
@@ -321,27 +351,30 @@
   }
 
   /** How many beats each scene has before it starts again. */
-  var BEATS = { deleted: 4, view_once: 5, status: 4, ticks: 5, privacy: 1 };
+  var BEATS = { deleted: 4, view_once: 5, status: 4, status_anon: 4, status_hd: 4, ticks: 5, profile: 4, online: 4, privacy: 1 };
   var BEAT = 1300;
 
   var SCENES = {
     deleted: function () {
       return (
-        chatHead('Sarah', 'tertiary') +
+        chatHead('Sarah', 'tertiary', 'sarah') +
         '<span class="chat__body">' +
         '<span class="bubble">' + text('ob_chat_question') + '<small class="bubble__time">9:41</small></span>' +
         '<span class="bubble bubble--deleted" data-on="1">' + icon('blocked') + '<i>' + text('ob_deleted_msg') + '</i><small class="bubble__time">9:42</small></span>' +
+        '<span class="bubble bubble--deleted" data-on="1">' + icon('blocked') + '<i>' + text('ob_deleted_msg') + '</i><small class="bubble__time">9:42</small></span>' +
         arrowDown(1) +
+        // Both come back: the words, and the photo sent with them.
         '<span class="kept reveal" data-on="1">' +
         '<span class="kept__tag">' + icon('restore') + text('demo_recovered') + '</span>' +
         '<span class="kept__text">' + text('demo_deleted_text') + '</span>' +
+        photo('assets/img/onboarding/deleted-photo.jpg', 'kept__photo') +
         '</span>' +
         '</span>'
       );
     },
     view_once: function () {
       return (
-        chatHead('Mike', 'info') +
+        chatHead('Mike', 'info', null) +
         '<span class="chat__body">' +
         '<span class="bubble bubble--once">' +
         '<span class="once-icon" data-on="1">' + icon('view-once') + '</span>' +
@@ -363,30 +396,92 @@
       return (
         '<span class="status">' +
         photo('assets/img/onboarding/status.jpg', 'status__photo') +
-        '<span class="status__bars"><i></i><i><b></b></i><i></i></span>' +
-        '<span class="status__top">' +
-        '<span class="avatar avatar--secondary">E</span><b>Emma</b>' +
-        '<span class="chip">' + icon('eye-off') + text('ob_unseen') + '</span>' +
-        '</span>' +
+        statusTop('Emma', 'emma', '<span class="chip">' + icon('eye-off') + text('ob_unseen') + '</span>') +
         '<span class="save" data-on="2">' +
         swap(icon('download') + text('save_to_gallery'), icon('check') + text('saved_to_gallery'), 2) +
         '</span>' +
         '</span>'
       );
     },
+    // Watching a status while, on its owner's phone, the count of who has
+    // seen it stays at zero: the one number that says nobody knows.
+    status_anon: function () {
+      return (
+        '<span class="status">' +
+        photo('assets/img/onboarding/status.jpg', 'status__photo') +
+        statusTop('Emma', 'emma', '<span class="chip">' + icon('eye-off') + text('ob_unseen') + '</span>') +
+        '<span class="unseen reveal" data-on="1">' +
+        '<span class="unseen__label">' + text('ob_they_see') + '</span>' +
+        '<span class="unseen__count">' +
+        '<span class="unseen__icon">' + icon('eye-off') + '</span>' +
+        '<span class="unseen__text">' + text('ob_viewers') + '</span>' +
+        '<b class="unseen__zero">0</b>' +
+        '</span>' +
+        '<span class="unseen__never reveal" data-on="2">' + icon('ghost') + '<span>' + text('ob_never_know', { name: 'Emma' }) + '</span></span>' +
+        '</span>' +
+        '</span>'
+      );
+    },
+    // Saving a status as it was posted, not a screenshot of it.
+    status_hd: function () {
+      return (
+        '<span class="status">' +
+        photo('assets/img/onboarding/status-hd.jpg', 'status__photo') +
+        statusTop('Mia', 'mia', '<span class="chip chip--hd reveal" data-on="2">HD</span>') +
+        '<span class="quality reveal" data-on="2">' + icon('check') + text('ob_original') + '</span>' +
+        '<span class="save" data-on="1">' +
+        swap(icon('download') + text('save_to_gallery'), icon('check') + text('saved_to_gallery'), 1) +
+        '</span>' +
+        '</span>'
+      );
+    },
+    // Someone's profile photo, kept at the size it was uploaded.
+    profile: function () {
+      return (
+        '<span class="profile">' +
+        '<span class="profile__frame">' +
+        photo('assets/img/onboarding/profile.jpg', 'profile__photo') +
+        '<span class="chip chip--hd reveal" data-on="2">HD</span>' +
+        '</span>' +
+        '<span class="profile__row">' +
+        '<span class="chat__who"><b>Sophie</b><small>' + text('ob_profile_photo') + '</small></span>' +
+        '<span class="save save--solid" data-on="1">' +
+        swap(icon('download') + text('ob_download_hd'), icon('check') + text('saved_to_gallery'), 1) +
+        '</span>' +
+        '</span>' +
+        '</span>'
+      );
+    },
+    // How the user looks to everyone else while they use the app.
+    online: function () {
+      return (
+        // The point of it: in the app right now, and yet not online to anyone.
+        '<span class="now"><i class="now__dot"></i><span>' + text('ob_using_now') + '</span><small>9:41</small></span>' +
+        ghostRow(1) +
+        '<span class="seen">' +
+        '<span class="seen__label">' + text('ob_they_see') + '</span>' +
+        '<span class="presence">' +
+        '<span class="presence__face">' + avatar('Alex', 'info', 'alex', 'presence__photo') + '<i class="presence__dot" data-on="1"></i></span>' +
+        '<b class="presence__name">Alex</b>' +
+        swap('<span class="presence__online">' + text('ob_online') + '</span>', text('ob_last_seen'), 1, 'presence__status') +
+        '</span>' +
+        '</span>'
+      );
+    },
     ticks: function () {
       return (
-        '<span class="ghost" data-on="2">' +
-        '<span class="ghost__icon">' + icon('ghost') + '</span>' +
-        '<span class="ghost__text"><b>' + text('toolbar_ghost_title') + '</b>' + swap(text('ob_off'), text('ob_on'), 2) + '</span>' +
-        '<span class="switch" data-on="2"><i></i></span>' +
-        '</span>' +
+        chatHead('Daniel', 'info', 'daniel') +
+        '<span class="chat__body chat__body--ticks">' +
+        // What the user reads, then the same message on Daniel's side.
+        '<span class="bubble">' + text('ob_ticks_msg') + '<small class="bubble__time">9:41</small></span>' +
+        ghostRow(2) +
         '<span class="seen">' +
         '<span class="seen__label">' + text('ob_they_see') + '</span>' +
         '<span class="bubble bubble--out">' + text('ob_ticks_msg') +
         '<small class="bubble__time">9:41 <svg class="ticks" data-on="2" viewBox="0 0 22 14" aria-hidden="true"><path d="M1.5 7.5l3.5 3.5 7-8"/><path d="M9 11l7-8"/></svg></small>' +
         '</span>' +
         swap(text('ob_read'), text('ob_read_hidden'), 2, 'seen__status') +
+        '</span>' +
         '</span>'
       );
     },
@@ -506,8 +601,9 @@
 
   /**
    * The first-launch story: one page per scene, a dot for each, swiped or
-   * stepped through with the button at the bottom. Each page is the scene on
-   * top and its promise, a title and one line, under it.
+   * stepped through with the button at the bottom. Each page is its promise,
+   * a title and one line, on top — read first — and the scene showing it
+   * under it.
    */
   function renderStory(block) {
     var pages = visible(block.pages);
@@ -518,13 +614,13 @@
       pages
         .map(function (page, i) {
           return (
-            '<li class="story__page' + (i === 0 ? ' is-active' : '') + '">' +
+            '<li class="story__page' + (i === 0 ? ' is-active' : '') + (page.accent ? ' story__page--' + page.accent : '') + '">' +
             '<div class="story__content">' +
-            scene(page.scene, page) +
             '<div class="story__words">' +
             '<h2 class="story__title">' + title(page.title) + '</h2>' +
             (page.subtitle ? '<p class="story__subtitle">' + text(page.subtitle) + '</p>' : '') +
             '</div>' +
+            scene(page.scene, page) +
             '</div>' +
             '</li>'
           );

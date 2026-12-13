@@ -36,7 +36,8 @@
 //   done      the "Got it" button that returns to where reading started
 //
 // Scenes (`scene` on a story page or a showcase item) are drawn by app.js:
-// deleted · view_once · status · ticks · privacy.
+// deleted · status_anon · status_hd · ticks · profile · online · privacy ·
+// status (the home page's) · view_once (unused while saving it is off).
 
 window.GUIDE_CONTENT = (function () {
   // The three things to know before connecting, in order.
@@ -80,10 +81,14 @@ window.GUIDE_CONTENT = (function () {
 
     screens: {
       // ── First launch: one thing per page, then on to the app. ──
-      // Each page is a scene (drawn in app.js) over a two-line promise. In a
-      // title, the words between *stars* are painted in the accent colour.
-      // There is no "Skip": every page is seen once, and the last one also
-      // leads to connecting an account.
+      // Each page is a two-line promise on top and, under it, a scene (drawn
+      // in app.js) showing it happen, with real people in it. In a title, the
+      // words between *stars* are painted in the accent colour. There is no
+      // "Skip": every page is seen once, and the last one also leads to
+      // connecting an account.
+      //
+      // View once is left out while saving it does not work; its scene is
+      // still in app.js, ready for when it does.
       welcome: {
         tone: 'primary',
         label: 'guide_title',
@@ -92,9 +97,12 @@ window.GUIDE_CONTENT = (function () {
             type: 'story',
             pages: [
               { full: true, scene: 'deleted', title: 'ob_deleted_title', subtitle: 'ob_deleted_desc' },
-              { full: true, scene: 'view_once', title: 'ob_view_once_title', subtitle: 'ob_view_once_desc' },
-              { full: true, scene: 'status', title: 'ob_status_title', subtitle: 'ob_status_desc' },
-              { full: true, scene: 'ticks', title: 'ob_ticks_title', subtitle: 'ob_ticks_desc' },
+              { full: true, scene: 'status_anon', title: 'ob_anon_title', subtitle: 'ob_anon_desc' },
+              { full: true, scene: 'status_hd', title: 'ob_hd_title', subtitle: 'ob_hd_desc' },
+              // `accent` paints the starred words another colour: blue ticks are blue.
+              { full: true, scene: 'ticks', title: 'ob_ticks_title', subtitle: 'ob_ticks_sub', accent: 'blue' },
+              { full: true, scene: 'profile', title: 'ob_profile_title', subtitle: 'ob_profile_desc' },
+              { full: true, scene: 'online', title: 'ob_online_title', subtitle: 'ob_online_desc' },
               // With the extra features off this is the only page.
               { scene: 'privacy', title: 'ob_privacy_title', subtitle: 'ob_privacy_desc', go: 'connect' },
             ],
@@ -114,7 +122,6 @@ window.GUIDE_CONTENT = (function () {
             full: true,
             items: [
               { scene: 'deleted', title: 'feature_deleted', desc: 'show_deleted_desc', go: 'saved' },
-              { scene: 'view_once', title: 'show_view_once_title', desc: 'show_view_once_desc', go: 'saved' },
               { scene: 'status', title: 'feature_status_download', desc: 'show_status_desc', go: 'statuses' },
               { scene: 'ticks', title: 'feature_ticks', desc: 'show_ticks_desc', go: 'toolbar' },
             ],
