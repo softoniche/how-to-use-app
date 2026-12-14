@@ -614,13 +614,17 @@
       pages
         .map(function (page, i) {
           return (
-            '<li class="story__page' + (i === 0 ? ' is-active' : '') + (page.accent ? ' story__page--' + page.accent : '') + '">' +
+            '<li class="story__page' + (i === 0 ? ' is-active' : '') + (page.accent ? ' story__page--' + page.accent : '') + '"' +
+            ' data-order="' + i + '"' +
+            (page.goal ? ' data-goal="' + escapeHtml(page.goal) + '"' : '') +
+            (page.cta ? ' data-cta="' + escapeHtml(page.cta) + '"' : '') +
+            '>' +
             '<div class="story__content">' +
             '<div class="story__words">' +
             '<h2 class="story__title">' + title(page.title) + '</h2>' +
             (page.subtitle ? '<p class="story__subtitle">' + text(page.subtitle) + '</p>' : '') +
             '</div>' +
-            scene(page.scene, page) +
+            (page.goals ? goals(page.goals) : scene(page.scene, page)) +
             '</div>' +
             '</li>'
           );
@@ -638,6 +642,56 @@
         : '') +
       '</div>'
     );
+  }
+
+  /** The question on the first page: one card per answer. */
+  function goals(items) {
+    return (
+      '<div class="goals" role="group">' +
+      items
+        .map(function (item) {
+          return (
+            '<button class="option goal" type="button" aria-pressed="false" data-pick="' + escapeHtml(item.id) + '">' +
+            cardIcon(item.icon) +
+            '<span class="option__text"><span class="option__title">' + text(item.text) + '</span></span>' +
+            '<span class="option__go">' + icon('check') + '</span>' +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+
+  /**
+   * An answer to the first page's question: the pages about it move up to
+   * follow the question, the rest keep their order behind them, and the story
+   * goes on to the first of them. Answering again simply sorts them again.
+   */
+  function pickGoal(button) {
+    var story = button.closest('.story');
+    var track = trackOf(story);
+    var id = button.getAttribute('data-pick');
+    each(story.querySelectorAll('[data-pick]'), function (other) {
+      var picked = other === button;
+      other.classList.toggle('is-picked', picked);
+      other.setAttribute('aria-pressed', picked ? 'true' : 'false');
+    });
+
+    var pages = Array.prototype.slice.call(track.children);
+    var movable = pages.filter(function (page) { return page.hasAttribute('data-goal'); });
+    var after = pages.filter(function (page) { return !page.hasAttribute('data-goal') && Number(page.getAttribute('data-order')) > 0; })[0] || null;
+    movable
+      .sort(function (a, b) {
+        var aFirst = a.getAttribute('data-goal') === id ? 0 : 1;
+        var bFirst = b.getAttribute('data-goal') === id ? 0 : 1;
+        return aFirst - bFirst || Number(a.getAttribute('data-order')) - Number(b.getAttribute('data-order'));
+      })
+      .forEach(function (page) { track.insertBefore(page, after); });
+
+    Bridge.post({ type: 'goal', id: id });
+    // A beat to see the answer taken, then on to what it asked for.
+    window.setTimeout(function () { showSlide(story, indexOf(story) + 1); }, reducedMotion ? 0 : 320);
   }
 
   function renderHero(block) {
@@ -1137,7 +1191,11 @@
   function drawCta() {
     var onwards = storyGoesOn();
     var onStory = stack.length === 1 && !!bottomStory();
-    ctaLabel.textContent = onwards ? t('continue') : isOnboarding ? t('get_started') : t('done');
+    // The story's last page can name what its button starts.
+    var story = onStory ? bottomStory() : null;
+    var page = story ? trackOf(story).children[indexOf(story)] : null;
+    var ctaId = !onwards && isOnboarding && page ? page.getAttribute('data-cta') : null;
+    ctaLabel.textContent = onwards ? t('continue') : ctaId ? t(ctaId) : isOnboarding ? t('get_started') : t('done');
     // The story's button is words alone; the guide's "Done" keeps its tick.
     // An <svg> has no `hidden` property, so the attribute is set by hand.
     if (onStory) ctaIcon.setAttribute('hidden', '');
@@ -1210,6 +1268,9 @@
         else showSlide(stepper, indexOf(stepper) + step);
         return;
       }
+
+      var pick = target.closest('[data-pick]');
+      if (pick) { pickGoal(pick); return; }
 
       var dot = target.closest('[data-dot]');
       if (dot) { showSlide(dot.closest('.story'), Number(dot.getAttribute('data-dot'))); return; }

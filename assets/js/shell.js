@@ -22,7 +22,7 @@
       '    <div class="topbar__row">',
       // The brand on the first screen, the way back on every other.
       '      <div class="brand" id="brand">',
-      '        <img class="brand__logo" id="brand-logo" src="assets/img/logo.png?v=4" alt="" width="28" height="28" />',
+      '        <img class="brand__logo" id="brand-logo" src="assets/img/logo.png?v=5" alt="" width="28" height="28" />',
       '        <span class="brand__name" id="brand-name"></span>',
       '      </div>',
       '      <button class="navback" id="back" type="button" hidden>',

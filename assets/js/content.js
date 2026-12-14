@@ -1,7 +1,7 @@
 // The guide itself: which screens exist and what is on them.
 //
 // It opens in one of two ways. On a fresh install (`mode=onboarding`) it is a
-// short story — `welcome`, five swipeable pages, each showing one thing the app
+// short story — `welcome`, seven swipeable pages, each showing one thing the app
 // does, ending on "Get started". Opened later from Settings it is `home`, one
 // page to scroll: what the app does, how it works, and why it is safe. Both lead
 // to connecting an account, which is its own set of screens. Every piece of text
@@ -21,7 +21,10 @@
 //          filled in instead, so the two phones are shown their own pictures.
 //
 // Blocks, in the order they are drawn:
-//   story     swipeable full-height pages: a scene, a title and one line
+//   story     swipeable full-height pages: a scene, a title and one line.
+//             A page with `goals` asks what matters most instead of showing a
+//             scene, and the pages carrying the chosen `goal` move up behind
+//             it. `cta` on the last page names its button.
 //   hero      a big heading, its sentence, and small reassurance badges
 //   showcase  feature cards, each with a live picture of what the app does
 //   options   big tappable cards that open another screen (`go`)
@@ -81,14 +84,17 @@ window.GUIDE_CONTENT = (function () {
 
     screens: {
       // ── First launch: one thing per page, then on to the app. ──
-      // Each page is a two-line promise on top and, under it, a scene (drawn
-      // in app.js) showing it happen, with real people in it. In a title, the
-      // words between *stars* are painted in the accent colour. There is no
-      // "Skip": every page is seen once, and the last one also leads to
-      // connecting an account.
+      // It opens on a question: what would they hate to miss? Their answer
+      // moves the pages it names (`goal` on a page) to the front, so the
+      // first promise they read is the one they came for. Then each page is
+      // a two-line promise on top and, under it, a scene (drawn in app.js)
+      // showing it happen. In a title, the words between *stars* are
+      // highlighted: keep them on what the user would lose or be seen doing,
+      // not on the feature's name. There is no "Skip": every page is seen
+      // once, and the last one also leads to connecting an account.
       //
-      // View once is left out while saving it does not work; its scene is
-      // still in app.js, ready for when it does.
+      // View once is left out while saving it does not work, and profile
+      // photos share the HD page; both scenes are still in app.js.
       welcome: {
         tone: 'primary',
         label: 'guide_title',
@@ -96,15 +102,30 @@ window.GUIDE_CONTENT = (function () {
           {
             type: 'story',
             pages: [
-              { full: true, scene: 'deleted', title: 'ob_deleted_title', subtitle: 'ob_deleted_desc' },
-              { full: true, scene: 'status_anon', title: 'ob_anon_title', subtitle: 'ob_anon_desc' },
-              { full: true, scene: 'status_hd', title: 'ob_hd_title', subtitle: 'ob_hd_desc' },
+              {
+                full: true,
+                title: 'ob_goal_title',
+                subtitle: 'ob_goal_desc',
+                // The ids are logged by the app as `onboarding_goal`; a new
+                // one must be added to OnboardingGoals in analytics_events.dart.
+                goals: [
+                  { id: 'deleted', icon: 'restore', text: 'ob_goal_deleted' },
+                  { id: 'status', icon: 'eye-off', text: 'ob_goal_status' },
+                  { id: 'ghost', icon: 'ghost', text: 'ob_goal_ghost' },
+                ],
+              },
+              { full: true, goal: 'deleted', scene: 'deleted', title: 'ob_deleted_title', subtitle: 'ob_deleted_desc' },
+              { full: true, goal: 'status', scene: 'status_anon', title: 'ob_anon_title', subtitle: 'ob_anon_desc' },
+              { full: true, goal: 'status', scene: 'status_hd', title: 'ob_hd_title', subtitle: 'ob_hd_desc' },
               // `accent` paints the starred words another colour: blue ticks are blue.
-              { full: true, scene: 'ticks', title: 'ob_ticks_title', subtitle: 'ob_ticks_sub', accent: 'blue' },
-              { full: true, scene: 'profile', title: 'ob_profile_title', subtitle: 'ob_profile_desc' },
-              { full: true, scene: 'online', title: 'ob_online_title', subtitle: 'ob_online_desc' },
-              // With the extra features off this is the only page.
-              { scene: 'privacy', title: 'ob_privacy_title', subtitle: 'ob_privacy_desc', go: 'connect' },
+              { full: true, goal: 'ghost', scene: 'ticks', title: 'ob_ticks_title', subtitle: 'ob_ticks_sub', accent: 'blue' },
+              { full: true, goal: 'ghost', scene: 'online', title: 'ob_online_title', subtitle: 'ob_online_desc' },
+              // The ask: the one honest loss — what is deleted before they
+              // connect is gone — and a button that names what it starts.
+              { full: true, scene: 'privacy', title: 'ob_start_title', subtitle: 'ob_start_desc', go: 'connect', cta: 'ob_start_cta' },
+              // With the extra features off this is the only page: nothing is
+              // recovered then, so it promises nothing about it.
+              { lite: true, scene: 'privacy', title: 'ob_privacy_title', subtitle: 'ob_privacy_desc', go: 'connect' },
             ],
           },
         ],
