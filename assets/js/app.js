@@ -201,6 +201,8 @@
   function applyTheme(theme) {
     var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    // The ground can differ by theme; the app is told once the page is up.
+    if (app) postBars();
   }
 
   var themeParam = params.get('theme');
@@ -350,8 +352,107 @@
     return '<img class="' + extraClass + '" src="' + src + '" alt="" decoding="async" fetchpriority="low">';
   }
 
+  // ── The first-launch boards ─────────────────────────────────────────────
+  //
+  // The story's four scenes are drawn like a store screenshot: phones on a
+  // fixed board 360 wide, each part placed with `at()`, and the whole board
+  // scaled by fitBoards() to the room its page has — so a small phone and a
+  // tablet see the same picture. Places are measured from the start of the
+  // line (`inset-inline-start`) and tilts flip with --dir, so in Arabic the
+  // picture is mirrored with the words.
+  var BOARD_W = 360;
+  // How much of the board must show; below it the phones may run on under
+  // the button, the way a store screenshot crops them.
+  var BOARD_H = 430;
+  var ONBOARDING_IMG = 'assets/img/onboarding/';
+  var BOARD_SCENES = ['accounts', 'recovered', 'unseen', 'ghost_mode'];
+
+  /** Where a part sits on the board: x, y, and optionally its size and tilt. */
+  function at(x, y, w, h, tilt) {
+    return (
+      ' style="--x:' + x + 'px;--y:' + y + 'px' +
+      (w ? ';--w:' + w + 'px' : '') +
+      (h ? ';--h:' + h + 'px' : '') +
+      (tilt ? ';--r:' + tilt + 'deg' : '') +
+      '"'
+    );
+  }
+
+  /** A translation whose *starred* words are bold. */
+  function bold(id, vars) {
+    return text(id, vars).replace(/\*([^*]+)\*/g, '<b>$1</b>');
+  }
+
+  function face(name) {
+    return '<img class="b-av" src="' + ONBOARDING_IMG + 'people/' + name + '.jpg" alt="" decoding="async">';
+  }
+
+  function boardImg(file, extraClass) {
+    return '<img class="' + extraClass + '" src="' + ONBOARDING_IMG + file + '" alt="" decoding="async" fetchpriority="low">';
+  }
+
+  function listRow(who, name, preview) {
+    return '<span class="b-row">' + face(who) + '<span class="b-who"><b>' + name + '</b><small>' + preview + '</small></span></span>';
+  }
+
+  /** The bar on top of a chat: their photo, their name, and a line under it. */
+  function chatBar(who, name, under, withCalls) {
+    return (
+      '<span class="b-bar">' +
+      (withCalls ? icon('chevron', 'b-back') : '') +
+      face(who) +
+      '<span class="b-who"><b>' + name + '</b><small>' + under + '</small></span>' +
+      (withCalls ? icon('video', 'b-call') + icon('call', 'b-call') : '') +
+      '</span>'
+    );
+  }
+
+  function ticks(read) {
+    return '<svg class="b-ticks' + (read ? ' b-ticks--read' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS.ticks || '') + '</svg>';
+  }
+
+  /** One of their messages, sent by the user: `read` paints its ticks blue. */
+  function sent(id, read, ring) {
+    return '<span class="b-bub b-bub--out">' + text(id) + (ring ? '<span class="b-ring">' + ticks(read) + '</span>' : ticks(read)) + '</span>';
+  }
+
+  /** Something deleted, back again: its kind on top, then what it was. */
+  function recovered(kind, body, on) {
+    return (
+      '<span class="b-bub b-bub--rec' + (on ? ' reveal" data-on="' + on + '"' : '"') + '>' +
+      '<span class="b-rec">' + icon('restore') + text('demo_recovered') + ' · ' + kind + '</span>' +
+      body +
+      '</span>'
+    );
+  }
+
+  /** "This message was deleted", as WhatsApp writes it — the real screenshot in English, the same bubbles drawn in every other language. */
+  function deletedChat() {
+    if (lang === 'en') return boardImg('deleted-chat.jpg', 'b-shot');
+    var times = ['16:16', '16:16', '16:16', '16:16', '16:20', '16:20', '16:20', '16:21', '16:21', '16:22'];
+    return (
+      '<span class="b-body b-body--deleted">' +
+      times
+        .map(function (time) {
+          return '<span class="b-bub b-bub--gone">' + icon('blocked') + '<i>' + text('ob_deleted_msg') + '</i><small>' + time + '</small></span>';
+        })
+        .join('') +
+      '</span>'
+    );
+  }
+
+  function voiceNote() {
+    var bars = [6, 12, 9, 15, 7, 13, 10, 14, 6, 11, 8, 13, 5, 9];
+    return (
+      '<span class="b-voice">' + icon('play') +
+      '<span class="b-wave">' +
+      bars.map(function (h, i) { return '<i style="height:' + h + 'px"' + (i < 5 ? ' class="is-played"' : '') + '></i>'; }).join('') +
+      '</span><small>0:12</small></span>'
+    );
+  }
+
   /** How many beats each scene has before it starts again. */
-  var BEATS = { deleted: 4, view_once: 5, status: 4, status_anon: 4, status_hd: 4, ticks: 5, profile: 4, online: 4, privacy: 1 };
+  var BEATS = { deleted: 4, view_once: 5, status: 4, status_anon: 4, status_hd: 4, ticks: 5, profile: 4, online: 4, privacy: 1, accounts: 1, recovered: 5, unseen: 4, ghost_mode: 5 };
   var BEAT = 1300;
 
   var SCENES = {
@@ -485,6 +586,113 @@
         '</span>'
       );
     },
+    // ── The first-launch story ──
+
+    // Up to six accounts: work on one phone, personal on the other.
+    accounts: function () {
+      return (
+        '<span class="board">' +
+        '<span class="ph"' + at(14, 56, 190, 430, -6) + '>' +
+        '<span class="ph__title">' + text('ob_chats') + '</span>' +
+        listRow('daniel', 'Daniel', text('ob_prev_contract')) +
+        listRow('emma', 'Emma', text('ob_prev_call')) +
+        listRow('james', 'James', text('ob_prev_invoice')) +
+        listRow('alex', 'Alex', text('ob_prev_contract')) +
+        '</span>' +
+        '<span class="ph"' + at(128, 16, 206, 470) + '>' +
+        '<span class="ph__title">' + text('ob_chats') + '</span>' +
+        listRow('sarah', text('ob_mom'), text('ob_prev_dinner')) +
+        listRow('mia', 'Mia', text('ob_prev_haha')) +
+        listRow('alex', 'Alex', text('ob_prev_game')) +
+        listRow('emma', 'Emma', text('ob_photo')) +
+        listRow('daniel', 'Daniel', text('ob_prev_haha')) +
+        '</span>' +
+        '<span class="b-tag b-tag--blue"' + at(16, 52, 0, 0, -6) + '>' + text('ob_work') + '</span>' +
+        '<span class="b-tag"' + at(178, 8) + '>' + text('ob_personal') + '</span>' +
+        // The other four, up where the eye lands first.
+        '<span class="b-tag b-tag--more"' + at(14, 4) + '>' + text('ob_more', { n: 4 }) + '</span>' +
+        '</span>'
+      );
+    },
+    // The chat as WhatsApp shows it, every message deleted — and the same
+    // chat in the app, each kind of message back: text, photo, video, voice.
+    recovered: function () {
+      return (
+        '<span class="board">' +
+        '<span class="ph ph--chat ph--wall"' + at(-4, 56, 186, 430, -8) + '>' +
+        chatBar('sarah', 'Sarah', text('ob_last_seen'), true) +
+        deletedChat() +
+        '</span>' +
+        '<span class="ph ph--chat"' + at(128, 16, 206, 470) + '>' +
+        chatBar('sarah', 'Sarah', '<span class="b-good">' + text('ob_recovered_count', { n: 4 }) + '</span>') +
+        '<span class="b-body">' +
+        recovered(text('ob_text'), '<span class="b-text">' + text('ob_secret_msg') + '</span>', 0) +
+        recovered(text('ob_photo'), boardImg('deleted-photo.jpg', 'b-media'), 1) +
+        recovered(
+          text('ob_video'),
+          '<span class="b-media b-video">' + boardImg('status-hd.jpg', '') + '<i>' + icon('play') + '</i><small>0:24</small></span>',
+          2
+        ) +
+        recovered(text('ob_voice'), voiceNote(), 3) +
+        '</span>' +
+        '</span>' +
+        '<span class="b-go"' + at(102, 124) + '>' + icon('restore') + '</span>' +
+        '</span>'
+      );
+    },
+    // A status watched without showing up among its viewers, and the
+    // statuses and profile photos already kept, in HD.
+    unseen: function () {
+      return (
+        '<span class="board">' +
+        '<span class="ph"' + at(196, 56, 170, 420, 7) + '>' +
+        '<span class="ph__title">' + text('ob_saved') + '</span>' +
+        '<span class="b-grid">' +
+        boardImg('status-hd.jpg', '') + boardImg('profile.jpg', '') + boardImg('status.jpg', '') + boardImg('deleted-photo.jpg', '') +
+        '</span>' +
+        '</span>' +
+        '<span class="ph ph--status"' + at(24, 6, 206, 480) + '>' +
+        boardImg('status.jpg', 'b-status') +
+        '<span class="b-bars"><i></i><i></i></span>' +
+        '<span class="b-poster">' + face('mia') + '<b>Mia</b></span>' +
+        '</span>' +
+        '<span class="b-chip reveal" data-on="1"' + at(12, 114) + '>' +
+        '<span class="b-chip__icon b-chip__icon--blue">' + icon('eye-off') + '</span>' +
+        '<span class="b-who"><b>' + text('ob_viewed_private') + '</b><small>' + text('ob_not_in_viewers') + '</small></span>' +
+        '</span>' +
+        '<span class="b-chip reveal" data-on="2"' + at(60, 314) + '>' +
+        '<span class="b-chip__icon">' + icon('download') + '</span>' +
+        '<span class="b-who"><b>' + text('ob_saved_hd') + '</b></span>' +
+        '</span>' +
+        '</span>'
+      );
+    },
+    // Ghost mode, from the other side: what they see of the user, before
+    // and after — "online" and blue ticks, then a frozen last seen and grey.
+    ghost_mode: function () {
+      return (
+        '<span class="board">' +
+        '<span class="b-label">' + text('ob_they_see') + '</span>' +
+        '<span class="ph ph--chat ph--behind"' + at(-2, 80, 176, 400, -7) + '>' +
+        chatBar('alex', 'Alex', '<span class="b-good">' + text('ob_online') + '</span>') +
+        '<span class="b-body">' + sent('ob_did_you_see', true) + sent('ob_why_no_reply', true) + '</span>' +
+        '</span>' +
+        '<span class="ph ph--chat"' + at(132, 40, 202, 470) + '>' +
+        chatBar('alex', 'Alex', '<span class="b-ring">' + text('ob_last_seen') + '</span>') +
+        '<span class="b-body">' + sent('ob_did_you_see', false, true) + sent('ob_why_no_reply', false, true) + '</span>' +
+        // What changed, spelled out under the messages.
+        '<span class="b-facts">' +
+        '<span class="b-fact reveal" data-on="1">' + ticks(false) + '<span>' + bold('ob_grey_ticks') + '</span></span>' +
+        '<span class="b-fact reveal" data-on="2">' + icon('clock') + '<span>' + bold('ob_seen_frozen') + '</span></span>' +
+        '<span class="b-fact reveal" data-on="3">' + icon('eye-off') + '<span>' + bold('ob_no_online') + '</span></span>' +
+        '</span>' +
+        '</span>' +
+        '<span class="b-tag b-tag--grey"' + at(6, 70, 0, 0, -7) + '>' + text('ob_before') + '</span>' +
+        '<span class="b-tag"' + at(196, 24) + '>' + icon('ghost') + text('ob_after') + '</span>' +
+        '<span class="b-go b-go--onwards"' + at(100, 250) + '>' + icon('arrow') + '</span>' +
+        '</span>'
+      );
+    },
     privacy: function (page) {
       var go = page && page.go && screenDef(page.go) ? page.go : null;
       return (
@@ -507,8 +715,58 @@
   function scene(name, page) {
     var draw = SCENES[name];
     if (!draw) return '';
-    return '<span class="scene scene--' + name + '" data-scene="' + name + '" data-beat="0">' + draw(page) + '</span>';
+    var board = BOARD_SCENES.indexOf(name) !== -1 ? ' scene--board' : '';
+    return '<span class="scene scene--' + name + board + '" data-scene="' + name + '" data-beat="0">' + draw(page) + '</span>';
   }
+
+  /** Scales each first-launch board to the room its page has. */
+  function fitBoards(root) {
+    each((root || deck).querySelectorAll('.board'), function (board) {
+      var box = board.parentNode;
+      var w = box.clientWidth;
+      var h = box.clientHeight;
+      if (!w || !h) return;
+      var scale = Math.min(w / BOARD_W, h / BOARD_H, 1.6);
+      board.style.transform = 'translateX(-50%) scale(' + scale.toFixed(3) + ')';
+    });
+  }
+  // A story title reads on one line: it shrinks to the width it has, down to
+  // TITLE_MIN. A translation that would need smaller type than that wraps
+  // instead, onto two balanced lines at TITLE_WRAPPED — readable beats short.
+  var TITLE_MIN = 19;
+  var TITLE_WRAPPED = 25;
+
+  function fitTitles(root) {
+    each((root || deck).querySelectorAll('.story__title'), function (title) {
+      title.style.fontSize = '';
+      title.style.whiteSpace = 'nowrap';
+      var room = title.clientWidth;
+      var need = title.scrollWidth;
+      if (!room || need <= room) return;
+      var base = parseFloat(window.getComputedStyle(title).fontSize);
+      // A hair under the exact ratio, so rounding never leaves it a pixel over.
+      var size = Math.floor((base * room * 0.98) / need * 10) / 10;
+      if (size >= TITLE_MIN) {
+        title.style.fontSize = size + 'px';
+      } else {
+        title.style.whiteSpace = '';
+        title.style.fontSize = Math.min(base, TITLE_WRAPPED) + 'px';
+      }
+    });
+  }
+
+  var boardsPending = false;
+  function refitBoards() {
+    if (boardsPending) return;
+    boardsPending = true;
+    window.requestAnimationFrame(function () {
+      boardsPending = false;
+      // Titles first: how tall they end up decides the room the boards get.
+      fitTitles();
+      fitBoards();
+    });
+  }
+  window.addEventListener('resize', refitBoards);
 
   /** Moves a scene to a beat: everything due by then is switched on. */
   function setBeat(el, beat) {
@@ -615,16 +873,14 @@
         .map(function (page, i) {
           return (
             '<li class="story__page' + (i === 0 ? ' is-active' : '') + (page.accent ? ' story__page--' + page.accent : '') + '"' +
-            ' data-order="' + i + '"' +
-            (page.goal ? ' data-goal="' + escapeHtml(page.goal) + '"' : '') +
             (page.cta ? ' data-cta="' + escapeHtml(page.cta) + '"' : '') +
             '>' +
             '<div class="story__content">' +
             '<div class="story__words">' +
             '<h2 class="story__title">' + title(page.title) + '</h2>' +
-            (page.subtitle ? '<p class="story__subtitle">' + text(page.subtitle) + '</p>' : '') +
+            (page.subtitle ? '<p class="story__subtitle">' + title(page.subtitle) + '</p>' : '') +
             '</div>' +
-            (page.goals ? goals(page.goals) : scene(page.scene, page)) +
+            scene(page.scene, page) +
             '</div>' +
             '</li>'
           );
@@ -642,56 +898,6 @@
         : '') +
       '</div>'
     );
-  }
-
-  /** The question on the first page: one card per answer. */
-  function goals(items) {
-    return (
-      '<div class="goals" role="group">' +
-      items
-        .map(function (item) {
-          return (
-            '<button class="option goal" type="button" aria-pressed="false" data-pick="' + escapeHtml(item.id) + '">' +
-            cardIcon(item.icon) +
-            '<span class="option__text"><span class="option__title">' + text(item.text) + '</span></span>' +
-            '<span class="option__go">' + icon('check') + '</span>' +
-            '</button>'
-          );
-        })
-        .join('') +
-      '</div>'
-    );
-  }
-
-  /**
-   * An answer to the first page's question: the pages about it move up to
-   * follow the question, the rest keep their order behind them, and the story
-   * goes on to the first of them. Answering again simply sorts them again.
-   */
-  function pickGoal(button) {
-    var story = button.closest('.story');
-    var track = trackOf(story);
-    var id = button.getAttribute('data-pick');
-    each(story.querySelectorAll('[data-pick]'), function (other) {
-      var picked = other === button;
-      other.classList.toggle('is-picked', picked);
-      other.setAttribute('aria-pressed', picked ? 'true' : 'false');
-    });
-
-    var pages = Array.prototype.slice.call(track.children);
-    var movable = pages.filter(function (page) { return page.hasAttribute('data-goal'); });
-    var after = pages.filter(function (page) { return !page.hasAttribute('data-goal') && Number(page.getAttribute('data-order')) > 0; })[0] || null;
-    movable
-      .sort(function (a, b) {
-        var aFirst = a.getAttribute('data-goal') === id ? 0 : 1;
-        var bFirst = b.getAttribute('data-goal') === id ? 0 : 1;
-        return aFirst - bFirst || Number(a.getAttribute('data-order')) - Number(b.getAttribute('data-order'));
-      })
-      .forEach(function (page) { track.insertBefore(page, after); });
-
-    Bridge.post({ type: 'goal', id: id });
-    // A beat to see the answer taken, then on to what it asked for.
-    window.setTimeout(function () { showSlide(story, indexOf(story) + 1); }, reducedMotion ? 0 : 320);
   }
 
   function renderHero(block) {
@@ -976,6 +1182,8 @@
     });
     wireTracks(section);
     watchScenes(section);
+    // Measured once the screen is in the page, on the next frame.
+    if (section.querySelector('.board, .story__title')) refitBoards();
     return section;
   }
 
@@ -1203,10 +1411,57 @@
     ctaIcon.innerHTML = ICONS[isOnboarding ? 'arrow' : 'check'];
     ctaIcon.classList.toggle('is-directional', isOnboarding);
 
+    // The first-launch story has a look of its own (style.css, `.is-story`).
+    app.classList.toggle('is-story', onStory && isOnboarding);
+    postBars();
     footnote.hidden = !onStory;
     if (onStory) {
       footnote.innerHTML = onwards ? icon('lock') + '<span>' + text('trust_local_title') + '</span>' : '<span>' + text('ob_disclaimer') + '</span>';
     }
+  }
+
+  // ── The strips around the page ──────────────────────────────────────────
+
+  // The app owns the strips above and below the page (behind the clock and
+  // the home bar). When the screen being shown sets a ground of its own —
+  // --bars and friends in style.css — the app is told, and paints the same
+  // there; when it sets none, it is told that too, and keeps its own. Only a
+  // change is sent.
+  var barsProbe = null;
+  var lastBars = '';
+
+  /** A CSS colour as the browser resolves it — `rgb(…)` or `rgba(…)` — or ''. */
+  function resolveColor(value) {
+    if (!value) return '';
+    if (!barsProbe) {
+      barsProbe = document.createElement('span');
+      barsProbe.hidden = true;
+      document.body.appendChild(barsProbe);
+    }
+    barsProbe.style.color = '';
+    barsProbe.style.color = value;
+    return barsProbe.style.color ? window.getComputedStyle(barsProbe).color : '';
+  }
+
+  function postBars() {
+    var style = window.getComputedStyle(app);
+    var read = function (name) { return style.getPropertyValue(name).trim(); };
+    var color = resolveColor(read('--bars'));
+    var message = { type: 'bars' };
+    if (color) {
+      message.color = color;
+      var dot = resolveColor(read('--bars-dot'));
+      if (dot) {
+        message.dot = dot;
+        message.gap = parseFloat(read('--bars-dot-gap')) || 0;
+        message.size = parseFloat(read('--bars-dot-size')) || 0;
+      }
+    }
+    app.toggleAttribute('data-bars', !!color);
+    var key = JSON.stringify(message);
+    if (key === lastBars) return;
+    lastBars = key;
+    Bridge.post(message);
   }
 
   function onCta() {
@@ -1268,9 +1523,6 @@
         else showSlide(stepper, indexOf(stepper) + step);
         return;
       }
-
-      var pick = target.closest('[data-pick]');
-      if (pick) { pickGoal(pick); return; }
 
       var dot = target.closest('[data-dot]');
       if (dot) { showSlide(dot.closest('.story'), Number(dot.getAttribute('data-dot'))); return; }

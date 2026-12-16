@@ -445,15 +445,6 @@ svg { display: block; }
 /* Blue ticks are blue: the colour the user already knows them by. */
 .story__page--blue .hl { --hl-rgb: var(--info-rgb); }
 
-/* The first page's question: one card per answer, under the words. */
-.goals { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
-.goal { border-width: 1.5px; }
-.goal .option__title { font-size: 16.5px; }
-.goal .option__go { opacity: 0; transform: scale(0.6); transition: opacity 0.18s ease, transform 0.18s var(--ease); }
-.goal.is-picked { background: var(--accent-soft); border-color: var(--accent); }
-.goal.is-picked .card__icon { background: var(--accent); color: var(--on-primary); }
-.goal.is-picked .option__go { opacity: 1; transform: none; color: var(--accent); }
-
 /* The words of a page arrive a moment after the page does. */
 .story__words { opacity: 0.3; transform: translate3d(0, -8px, 0); transition: opacity 0.45s ease, transform 0.45s var(--ease); }
 .story__page.is-active .story__words { opacity: 1; transform: none; }
@@ -471,6 +462,189 @@ svg { display: block; }
 }
 .story__dot::after { content: ''; position: absolute; inset: -10px -4px; }
 .story__dot.is-active { width: 22px; background: var(--primary); }
+
+/* ── The first-launch story's own look ──────────────────────────────────── */
+
+/* Like a store screenshot: a dotted green ground, the promise centred on top,
+   two phones under it running on beneath a dark pill of a button. `is-story`
+   is set by app.js only while the onboarding story is the screen. */
+.app.is-story {
+  --bars: #dff3e1;
+  --bars-dot: rgba(41, 131, 49, 0.16);
+  --bars-dot-gap: 18;
+  --bars-dot-size: 1.4;
+}
+[data-theme='dark'] .app.is-story {
+  --bars: #0b1a0e;
+  --bars-dot: rgba(119, 206, 122, 0.13);
+}
+
+/* A ground of the page's own, painted from four variables: --bars (the
+   colour), and optionally --bars-dot, --bars-dot-gap and --bars-dot-size (a
+   dot pattern; gap and size in px, as plain numbers). app.js hands the same
+   four to the app, which paints them behind the status and navigation bars —
+   so any screen that sets them, now or in a later design, fills the whole
+   phone. A screen that sets none keeps the app's own background there. */
+.app[data-bars] {
+  background-color: var(--bars);
+  background-image: radial-gradient(var(--bars-dot, transparent) calc(var(--bars-dot-size, 0) * 1px), transparent calc(var(--bars-dot-size, 0) * 1px + 0.2px));
+  background-size: calc(var(--bars-dot-gap, 18) * 1px) calc(var(--bars-dot-gap, 18) * 1px);
+}
+/* The whole screen is the story: no brand bar over it — the app around it
+   already says whose it is. */
+.app.is-story .topbar { display: none; }
+.is-story .story__content { gap: 14px; padding: 22px 0 0; }
+.is-story .story__words { padding: 0 22px; text-align: center; }
+/* A deeper green, so the highlighted words read on the green ground. */
+.is-story .hl { --hl-rgb: 41, 131, 49; }
+[data-theme='dark'] .is-story .hl { --hl-rgb: 119, 206, 122; }
+.story__subtitle .hl,
+.story__page .story__subtitle .hl { background: none; font-weight: 700; animation: none; }
+.is-story .cta { background: #0f1419; color: #fff; border-radius: 999px; min-height: 56px; font-size: 17px; }
+[data-theme='dark'] .is-story .cta { background: #fff; color: #0f1419; }
+.is-story .story__dot.is-active { background: var(--on-surface); }
+.is-story .footnote { color: var(--on-surface-variant); }
+
+/* The stage a board is scaled into. The phones fade out at its foot, as if
+   they went on under the button. */
+.scene.scene--board {
+  position: relative;
+  min-height: 260px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  -webkit-mask-image: linear-gradient(#000 86%, transparent);
+  mask-image: linear-gradient(#000 86%, transparent);
+}
+.board {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 360px;
+  height: 500px;
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #0f1419;
+}
+.board .icon { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Every placed part: where at() put it, tilted the reading way. */
+.ph, .b-tag, .b-go, .b-chip {
+  position: absolute;
+  inset-inline-start: var(--x);
+  top: var(--y);
+  rotate: calc(var(--r, 0deg) * var(--dir));
+}
+
+/* A phone. What is on its screen is light in both themes: it is WhatsApp. */
+.ph {
+  width: var(--w);
+  height: var(--h);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 7px solid #14181c;
+  border-radius: 36px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(15, 20, 25, 0.25);
+}
+[data-theme='dark'] .ph { border-color: #2a3037; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); }
+.ph--chat { background: #efeae2; }
+.ph--wall { background: #f2efe9; }
+.ph--status { background: #000; }
+.ph__title { padding: 18px 12px 8px; font-size: 17px; font-weight: 800; }
+
+.b-row { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border-bottom: 1px solid #eef1f4; }
+.b-av { flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+.b-who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.b-who b { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-who small { margin-top: 1px; font-size: 10.5px; line-height: 1.25; color: #6b7785; }
+.b-good { color: #298331; font-weight: 600; }
+
+.b-bar { flex: none; display: flex; align-items: center; gap: 6px; padding: 15px 9px 7px; background: #f6f5f3; border-bottom: 1px solid #e6e2dc; }
+.b-bar .b-av { width: 26px; height: 26px; }
+.b-bar small { font-size: 9px; }
+/* WhatsApp's own header keeps to one line, like the screenshot under it. */
+.ph--wall .b-bar small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-bar .b-ring { display: inline; padding: 0 2px; line-height: 1.6; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.b-back { flex: none; width: 13px; height: 13px; transform: scaleX(-1); }
+[dir='rtl'] .b-back { transform: none; }
+.b-call { flex: none; width: 14px; height: 14px; }
+
+.b-body { display: flex; flex-direction: column; gap: 7px; min-height: 0; padding: 9px; }
+.b-bub { align-self: flex-start; max-width: 84%; padding: 6px 9px; border-radius: 12px; font-size: 11px; line-height: 1.35; background: #fff; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08); }
+.b-bub--out { align-self: flex-end; display: flex; align-items: flex-end; gap: 5px; background: #d9fdd3; }
+.b-ticks { flex: none; width: 15px; height: 15px; fill: none; stroke: #8a96a3; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.b-ticks--read { stroke: #34b7f1; }
+.b-ring { display: inline-flex; align-items: center; padding: 0 3px; border-radius: 6px; box-shadow: 0 0 0 1.5px #4bbb53; }
+
+/* The real thing: WhatsApp's own "This message was deleted". */
+.b-shot { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: left top; display: block; }
+.b-body--deleted { gap: 5px; padding: 7px; }
+.b-bub--gone { display: flex; align-items: center; gap: 4px; max-width: 94%; min-width: 0; color: #8a96a3; font-size: 10.5px; white-space: nowrap; }
+.b-bub--gone .icon { width: 11px; height: 11px; }
+.b-bub--gone i { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.b-bub--gone small { flex: none; margin-inline-start: 6px; font-size: 8.5px; }
+
+/* What came back, each kind of message outlined and named. */
+.b-bub--rec { width: 160px; max-width: none; box-sizing: border-box; padding: 5px; box-shadow: 0 0 0 1.5px #4bbb53; }
+.b-rec { display: flex; align-items: center; gap: 3px; padding: 1px 3px 4px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; color: #298331; }
+.b-rec .icon { width: 10px; height: 10px; stroke-width: 2.6; }
+.b-text { display: block; padding: 0 3px 2px; }
+.b-media { display: block; width: 100%; height: 66px; object-fit: cover; border-radius: 8px; }
+.b-video { position: relative; overflow: hidden; }
+.b-video img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.b-video i { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, 0.5); }
+.board .b-video i .icon { width: 12px; height: 12px; fill: #fff; stroke: #fff; }
+.b-video small { position: absolute; inset-inline-end: 6px; bottom: 4px; font-size: 9px; font-weight: 700; color: #fff; }
+.b-voice { display: flex; align-items: center; gap: 6px; padding: 2px 3px; }
+.board .b-voice > .icon { width: 14px; height: 14px; fill: #298331; stroke: #298331; }
+.b-wave { flex: 1; display: flex; align-items: center; gap: 2px; height: 16px; }
+.b-wave i { width: 2px; border-radius: 1px; background: #9fb3a2; }
+.b-wave i.is-played { background: #298331; }
+.b-voice small { font-size: 9px; color: #6b7785; }
+
+.b-tag { display: flex; align-items: center; gap: 6px; padding: 5px 15px; border-radius: 14px; background: #4bbb53; color: #fff; font-size: 17px; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18); }
+.b-tag .icon { width: 16px; height: 16px; }
+.b-tag--blue { background: #3d8fe6; }
+.b-tag--grey { background: #6b7785; }
+/* "+ 4 more": the dark of the button, with a slow pulse to catch the eye. */
+.b-tag--more { background: #0f1419; color: #fff; font-size: 15px; font-weight: 700; padding: 6px 14px; border: 2px solid #fff; animation: b-pulse 2.4s ease-in-out infinite; }
+[data-theme='dark'] .b-tag--more { background: #fff; color: #0f1419; border-color: #0f1419; }
+@keyframes b-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.07; }
+}
+
+.b-go { width: 46px; height: 46px; box-sizing: border-box; display: grid; place-items: center; border: 3px solid #fff; border-radius: 50%; background: #4bbb53; color: #fff; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22); }
+.b-go .icon { width: 22px; height: 22px; stroke-width: 2.6; }
+[dir='rtl'] .b-go--onwards .icon { transform: scaleX(-1); }
+
+.b-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding: 0 8px; }
+.b-grid img { display: block; width: 100%; height: 96px; object-fit: cover; border-radius: 8px; }
+.b-status { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.b-bars { position: absolute; left: 10px; right: 10px; top: 12px; display: flex; gap: 3px; }
+.b-bars i { flex: 1; height: 2.5px; border-radius: 2px; background: rgba(255, 255, 255, 0.45); }
+.b-bars i:first-child { background: #fff; }
+.b-poster { position: absolute; inset-inline-start: 10px; top: 22px; display: flex; align-items: center; gap: 7px; color: #fff; font-size: 12px; font-weight: 700; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+.b-poster .b-av { width: 26px; height: 26px; border: 2px solid #fff; }
+
+.b-chip { display: flex; align-items: center; gap: 9px; max-width: 250px; padding: 9px 12px; border-radius: 16px; background: #fff; box-shadow: 0 10px 26px rgba(15, 20, 25, 0.22); }
+.b-chip .b-who b { font-size: 12.5px; font-weight: 700; white-space: normal; }
+.b-chip__icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: #4bbb53; color: #fff; }
+.b-chip__icon--blue { background: #3d8fe6; }
+.b-chip__icon .icon { width: 18px; height: 18px; }
+
+.b-label { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--on-surface-variant); }
+.b-facts { display: flex; flex-direction: column; gap: 7px; padding: 10px 10px 0; }
+.b-fact { display: flex; align-items: center; gap: 7px; padding: 8px 10px; border-radius: 12px; background: #fff; font-size: 11px; line-height: 1.3; box-shadow: 0 4px 12px rgba(15, 20, 25, 0.12); }
+.b-fact .icon, .b-fact .b-ticks { flex: none; width: 16px; height: 16px; color: #298331; }
+.b-fact b { font-weight: 700; }
+/* The phone behind keeps its messages clear of the one in front, so its
+   blue ticks — the point of it — stay in sight. */
+.ph--behind .b-body { padding-inline-end: 44px; }
 
 /* ── Showcase: what the app does, each with its scene ───────────────────── */
 
