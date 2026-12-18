@@ -389,6 +389,9 @@ svg { display: block; }
   width: 100%;
   height: 100%;
   overflow-y: auto;
+  /* Each page lays out and paints on its own, so one changing mid-slide
+     does not make the browser redo its neighbours. */
+  contain: layout paint;
   overscroll-behavior: contain;
   scroll-snap-align: center;
   scroll-snap-stop: always;

@@ -1222,6 +1222,9 @@
     var box = track.getBoundingClientRect();
     var rect = slide.getBoundingClientRect();
     var distance = rect.left + rect.width / 2 - (box.left + box.width / 2);
+    // Where it is headed, until it gets there: a second tap while the first
+    // is still sliding goes on from here rather than from the page left behind.
+    holder.setAttribute('data-aim', Array.prototype.indexOf.call(track.children, slide));
     if ('scrollBehavior' in document.documentElement.style) {
       track.scrollBy({ left: distance, behavior: 'smooth' });
     } else {
@@ -1234,12 +1237,19 @@
     return holder ? Number(holder.getAttribute('data-index')) || 0 : 0;
   }
 
+  /** The page a track is sliding to, or the one it rests on. */
+  function aimOf(holder) {
+    var aim = holder ? holder.getAttribute('data-aim') : null;
+    return aim !== null ? Number(aim) : indexOf(holder);
+  }
+
   function countOf(holder) {
     return holder ? trackOf(holder).children.length : 0;
   }
 
   /** Lights up the page being read, and everything that follows from which one it is. */
   function markTrack(holder) {
+    holder.removeAttribute('data-aim');
     var index = currentSlide(holder);
     if (index === indexOf(holder)) return;
     var count = countOf(holder);
@@ -1267,21 +1277,27 @@
 
   function wireTracks(section) {
     each(section.querySelectorAll('.story, .stepper'), function (holder) {
-      var queued = false;
-      // A swipe fires scroll events far faster than anyone can see: catch up
-      // once a frame. They do not bubble, so every track listens for itself.
-      trackOf(holder).addEventListener(
+      // The page is marked once the track comes to rest, never while it
+      // slides: lighting up the next page, its words and dots, the button and
+      // the message to the app, all at once halfway through the slide, is
+      // what made it stutter. `scrollend` where the engine has it; otherwise
+      // a moment without scrolling. They do not bubble, so every track
+      // listens for itself.
+      var track = trackOf(holder);
+      var settle = 0;
+      function settled() {
+        window.clearTimeout(settle);
+        markTrack(holder);
+      }
+      track.addEventListener(
         'scroll',
         function () {
-          if (queued) return;
-          queued = true;
-          requestAnimationFrame(function () {
-            queued = false;
-            markTrack(holder);
-          });
+          window.clearTimeout(settle);
+          settle = window.setTimeout(settled, 120);
         },
         { passive: true }
       );
+      if ('onscrollend' in window) track.addEventListener('scrollend', settled, { passive: true });
     });
   }
 
@@ -1465,10 +1481,15 @@
   }
 
   function onCta() {
-    if (storyGoesOn()) {
-      var story = bottomStory();
-      showSlide(story, indexOf(story) + 1);
-      return;
+    var story = stack.length === 1 ? bottomStory() : null;
+    if (story) {
+      var aim = aimOf(story);
+      if (aim < countOf(story) - 1) {
+        showSlide(story, aim + 1);
+        return;
+      }
+      // Still sliding onto the last page: let it arrive and be read first.
+      if (aim !== indexOf(story)) return;
     }
     finish('cta');
   }
@@ -1477,8 +1498,8 @@
   function previous() {
     if (stack.length > 1) return pop();
     var story = bottomStory();
-    if (story && indexOf(story) > 0) {
-      showSlide(story, indexOf(story) - 1);
+    if (story && aimOf(story) > 0) {
+      showSlide(story, aimOf(story) - 1);
       return true;
     }
     return false;
@@ -1520,7 +1541,7 @@
         var stepper = arrow.closest('.stepper');
         var step = Number(arrow.getAttribute('data-slide'));
         if (step > 0 && stepper.classList.contains('is-last')) done();
-        else showSlide(stepper, indexOf(stepper) + step);
+        else showSlide(stepper, aimOf(stepper) + step);
         return;
       }
 
