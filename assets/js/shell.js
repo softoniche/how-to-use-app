@@ -32,6 +32,8 @@
       '        </svg>',
       '        <span id="back-label"></span>',
       '      </button>',
+      // A screen's own name, on the screens that carry it up here.
+      '      <h1 class="topbar__title" id="bar-title" hidden></h1>',
       '      <button class="exit" id="exit" type="button" hidden></button>',
       '    </div>',
       '  </header>',

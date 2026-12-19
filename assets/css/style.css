@@ -222,6 +222,28 @@ svg { display: block; }
 .exit:active { background: var(--surface-variant-low); }
 .exit .icon { width: 22px; height: 22px; }
 
+/* A screen's name in the bar: centred between back and close, whichever of
+   them is there. The back button gives up its word for the room. */
+.topbar__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.has-bar-title .topbar__row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; }
+.has-bar-title .navback { grid-column: 1; width: 44px; height: 44px; padding: 0; margin: 0; justify-content: center; }
+.has-bar-title .navback span { display: none; }
+.has-bar-title .topbar__title { grid-column: 2; }
+.has-bar-title .exit { grid-column: 3; width: 44px; height: 44px; padding: 0; margin: 0; }
+/* With the title up top, the steps start right under it. */
+.has-bar-title .screen__inner { padding-top: 6px; }
+
 /* ── The screens ────────────────────────────────────────────────────────── */
 
 .deck {
@@ -1159,6 +1181,73 @@ svg { display: block; }
 .option__go .icon { width: 20px; height: 20px; }
 [dir='rtl'] .option__go .icon { transform: scaleX(-1); }
 
+/* ── Choices: which way, asked as a question ────────────────────────────── */
+
+.choices { display: flex; flex-direction: column; gap: 14px; }
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  text-align: start;
+  padding: 18px;
+  background: var(--surface-container);
+  border: 1.5px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow);
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.choice:active { transform: scale(0.985); border-color: var(--accent); }
+@media (hover: hover) {
+  .choice:hover { border-color: var(--accent); box-shadow: var(--shadow-float); }
+}
+.choice__head { display: flex; align-items: center; gap: 12px; }
+.choice__icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent-bold);
+}
+.choice__icon .icon { width: 23px; height: 23px; }
+.choice__title { font-size: 19px; line-height: 1.25; font-weight: 800; letter-spacing: -0.015em; }
+.choice__desc { font-size: 15px; line-height: 1.45; color: var(--on-surface-variant); }
+.choice__go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 4px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--on-primary);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.choice__go .icon { width: 19px; height: 19px; stroke-width: 2.2; }
+[dir='rtl'] .choice__go .icon { transform: scaleX(-1); }
+
+/* ── One line of reassurance ────────────────────────────────────────────── */
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: -6px 0 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--on-surface-variant);
+}
+.line .icon { flex: none; width: 17px; height: 17px; color: var(--success-bold); stroke-width: 2; }
+
 /* ── The promise: why it is safe ────────────────────────────────────────── */
 
 .trust {
@@ -1260,10 +1349,6 @@ svg { display: block; }
   box-shadow: var(--shadow);
 }
 
-.stepper__head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.stepper__count { flex: none; font-size: 13.5px; font-weight: 700; color: var(--accent-bold); }
-.stepper__bar { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-variant-low); overflow: hidden; }
-.stepper__fill { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.3s var(--ease); }
 
 .slides__track {
   display: flex;
@@ -1329,6 +1414,7 @@ svg { display: block; }
   bottom: 0;
   z-index: 1;
   display: flex;
+  align-items: center;
   gap: 10px;
   margin: 2px -14px -14px;
   padding: 12px 14px 14px;
@@ -1336,31 +1422,58 @@ svg { display: block; }
   background: var(--surface-container);
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 52px;
-  padding: 0 18px;
-  border-radius: 15px;
-  font-size: 15.5px;
-  font-weight: 700;
+/* ‹ and ›: back is quiet and fades out on the first step; onwards is the
+   accent, and turns into a tick on the last. */
+.stepper__arrow {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--surface-variant-low);
+  color: var(--on-surface);
   transition: transform 0.12s ease, opacity 0.2s ease;
 }
-.btn:active { transform: scale(0.97); }
-.btn:disabled { opacity: 0.4; cursor: default; transform: none; }
-.btn .icon { width: 20px; height: 20px; stroke-width: 2; }
-.btn--quiet { flex: none; width: 52px; padding: 0; background: var(--surface-variant-low); color: var(--on-surface); }
-.btn--primary { flex: 1; background: var(--primary); color: var(--on-primary); }
+.stepper__arrow:active { transform: scale(0.94); }
+.stepper__arrow:disabled { opacity: 0.35; cursor: default; transform: none; }
+.stepper__arrow--next { background: var(--accent); color: var(--on-primary); }
+.stepper__arrow .icon { width: 24px; height: 24px; stroke-width: 2.2; }
 
 /* The chevrons point onwards; back points the other way, and in Arabic both swap. */
-.btn .icon.is-back,
-[dir='rtl'] .btn .icon.is-forward { transform: scaleX(-1); }
-[dir='rtl'] .btn .icon.is-back { transform: none; }
+.stepper__arrow .icon.is-back,
+[dir='rtl'] .stepper__arrow .icon.is-forward { transform: scaleX(-1); }
+[dir='rtl'] .stepper__arrow .icon.is-back { transform: none; }
 
 .stepper.is-last .when-next,
 .stepper:not(.is-last) .when-done { display: none; }
+
+/* A numbered circle per step: done ones tinted, the current one filled. */
+.stepper__dots {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.stepper__dot {
+  flex: 0 1 30px;
+  min-width: 0;
+  aspect-ratio: 1;
+  max-width: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--outline);
+  color: var(--on-surface-variant);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.stepper__dot.is-done { border-color: transparent; background: var(--accent-soft); color: var(--accent-bold); }
+.stepper__dot.is-active { border-color: var(--accent); background: var(--accent); color: var(--on-primary); transform: scale(1.12); }
 
 /* ── Steps: numbered, tied together by a thread ─────────────────────────── */
 
@@ -1635,6 +1748,18 @@ svg { display: block; }
   .brand__name { font-size: 19px; }
   .shot img { max-height: 400px; max-height: min(38dvh, 420px); }
   .slide__text { font-size: 17px; }
+  .topbar__title { font-size: 19px; }
+  .choice { padding: 22px; }
+  .choice__title { font-size: 21px; }
+  .choice__desc { font-size: 16px; }
+  .line { font-size: 15px; }
+  .stepper { padding: 18px; }
+  .stepper__nav { margin: 4px -18px -18px; padding: 14px 18px 18px; }
+  .stepper__dots { gap: 10px; }
+  .stepper__dot { flex-basis: 36px; max-width: 36px; font-size: 14.5px; }
+  .stepper__arrow { width: 56px; height: 56px; }
+  /* A tablet has the height for a bigger phone picture. */
+  .slide .shot img { height: min(50dvh, 600px); }
 }
 
 @media (min-width: 900px) {
@@ -1644,6 +1769,11 @@ svg { display: block; }
   .options { flex-direction: row; flex-wrap: wrap; }
   .options .block__label { flex-basis: 100%; }
   .options .option { flex: 1; }
+  /* The two questions side by side, the same height, the pill at the foot. */
+  .choices { flex-direction: row; }
+  .choices .block__label { flex-basis: 100%; }
+  .choice { flex: 1; }
+  .choice__go { margin-top: auto; }
   .list .card { padding: 18px; }
   .shot img { max-height: 440px; max-height: min(46dvh, 460px); }
 }
@@ -1662,6 +1792,15 @@ svg { display: block; }
   .story__words { align-self: center; flex: 1; }
   .story__title { font-size: 22px; }
   .cta { min-height: 44px; padding: 10px 20px; }
+  /* Landscape phone: the two questions side by side; the steps keep their
+     arrows in reach under a shorter picture. */
+  .choices { flex-direction: row; }
+  .choice { flex: 1; padding: 14px; gap: 8px; }
+  .choice__go { margin-top: auto; min-height: 42px; }
+  .choice__title { font-size: 17px; }
+  .slide__text { min-height: 0; margin-bottom: 8px; font-size: 15px; }
+  .stepper__arrow { width: 44px; height: 44px; }
+  .stepper__nav { padding-top: 8px; padding-bottom: 10px; }
 }
 
 /* Shorter phones: the scenes tighten up, and drop what only fills them out —

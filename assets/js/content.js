@@ -25,14 +25,16 @@
 //             `cta` on the last page names its button.
 //   hero      a big heading, its sentence, and small reassurance badges
 //   showcase  feature cards, each with a live picture of what the app does
-//   options   big tappable cards that open another screen (`go`)
+//   options   big tappable cards that open another screen (`go`);
+//             `style: 'choice'` draws each as a question with "See the steps"
 //   trust     the privacy panel
 //   video     "Watch the video" — plays inline, hides itself if there is no file
-//   slides    one screenshot at a time with a progress bar, ending on "Got it"
+//   slides    one screenshot at a time, with ‹ › and a numbered dot per step
 //   steps     numbered instructions, each with an optional screenshot
 //   list      icon + title + description rows, each with an optional screenshot
 //   shot      one screenshot on its own
 //   note      a tip; `variant: 'safe'` paints it as reassurance
+//   line      one short sentence with an icon, quiet, centred
 //   faq       questions that open to their answer
 //   done      the "Got it" button that returns to where reading started
 //
@@ -72,8 +74,6 @@ window.GUIDE_CONTENT = (function () {
     { icon: 'lock', text: 'trust_local_title', full: true },
     { icon: 'phone', text: 'privacy_device_title', lite: true },
   ];
-
-  var officialNote = { type: 'note', variant: 'safe', icon: 'shield-check', title: 'trust_official_title', desc: 'trust_official_desc' };
 
   return {
     // Where the guide opens: `home` from Settings, `onboarding` on a fresh
@@ -145,50 +145,49 @@ window.GUIDE_CONTENT = (function () {
       },
 
       // ── Connecting · which of the two flows is theirs. ──
+      // A title, the two questions, one line of reassurance, and the questions
+      // people ask — nothing else, so the choice is the only thing to read.
       connect: {
         tone: 'primary',
-        icon: 'link',
         // The same words the user tapped, so the answer plainly belongs to it.
         title: 'home_connect_title',
-        subtitle: 'connect_where_subtitle',
-        meta: 'connect_time',
         blocks: [
           {
             type: 'options',
+            style: 'choice',
             items: [
-              { icon: 'phone', title: 'connect_phone_title', desc: 'connect_here_where', go: 'connect_here', badge: 'most_common' },
-              { icon: 'devices', title: 'connect_qr_title', desc: 'connect_other_where', go: 'connect_other' },
+              { icon: 'phone', title: 'connect_here_q', desc: 'connect_here_how', go: 'connect_here' },
+              { icon: 'devices', title: 'connect_other_q', desc: 'connect_qr_desc', go: 'connect_other' },
             ],
           },
-          officialNote,
+          { type: 'line', icon: 'lock', text: 'connect_safe_line' },
           faq,
         ],
       },
 
       // ── Connecting · the account is on this phone: log in with the number. ──
+      // `bar`: the title sits in the top bar, between back and close, and the
+      // steps start at the top of the screen.
       connect_here: {
         tone: 'primary',
-        icon: 'phone',
         title: 'connect_phone_title',
-        subtitle: 'here_steps_subtitle',
+        bar: true,
         blocks: [
-          // Every tap, as a picture of the phone reading this. The two platforms
-          // only part ways at the menu that leads to Linked devices.
+          // Every tap, as a picture of the phone reading this, with the place to
+          // tap outlined, numbered and pointed at. Both phones start at the
+          // number screen; they part ways at the menu that leads to Linked
+          // devices (⋮ on Android, the Settings tab on iOS) and at the paste.
           {
             type: 'slides',
             items: [
-              { image: 'assets/img/connection-steps/{platform}/01-open-app.jpg', text: 'step_open_app' },
-              { image: 'assets/img/connection-steps/{platform}/02-name-account.jpg', text: 'step_name_account' },
-              { image: 'assets/img/connection-steps/{platform}/03-log-in-with-number.jpg', text: 'step_log_in_with_number' },
-              { image: 'assets/img/connection-steps/{platform}/04-enter-number.jpg', text: 'step_enter_number' },
-              { image: 'assets/img/connection-steps/{platform}/05-code-copied.jpg', text: 'step_code_copied' },
-              { image: 'assets/img/connection-steps/{platform}/06-open-whatsapp.jpg', text: 'step_open_whatsapp' },
-              { image: 'assets/img/connection-steps/android/07-linked-devices.jpg', text: 'step_linked_devices_android', platform: 'android' },
-              { image: 'assets/img/connection-steps/ios/07-linked-devices.jpg', text: 'step_linked_devices_ios', platform: 'ios' },
-              { image: 'assets/img/connection-steps/{platform}/08-link-a-device.jpg', text: 'step_link_a_device' },
-              { image: 'assets/img/connection-steps/{platform}/09-link-with-number.jpg', text: 'step_link_with_number' },
-              { image: 'assets/img/connection-steps/{platform}/10-paste-code.jpg', text: 'step_paste_code' },
-              { image: 'assets/img/connection-steps/{platform}/11-connected.jpg', text: 'step_connected' },
+              { image: 'assets/img/connection-steps/{platform}/01-enter-number.jpg', text: 'step_enter_number' },
+              { image: 'assets/img/connection-steps/{platform}/02-open-whatsapp.jpg', text: 'step_open_with_whatsapp' },
+              { image: 'assets/img/connection-steps/android/03-linked-devices.jpg', text: 'step_linked_devices_android', platform: 'android' },
+              { image: 'assets/img/connection-steps/ios/03-linked-devices.jpg', text: 'step_linked_devices_ios', platform: 'ios' },
+              { image: 'assets/img/connection-steps/{platform}/04-link-a-device.jpg', text: 'step_link_a_device' },
+              { image: 'assets/img/connection-steps/{platform}/05-link-with-number.jpg', text: 'step_link_with_number' },
+              { image: 'assets/img/connection-steps/android/06-paste-code.jpg', text: 'step_paste_code_keyboard', platform: 'android' },
+              { image: 'assets/img/connection-steps/ios/06-paste-code.jpg', text: 'step_paste_code_ios', platform: 'ios' },
             ],
           },
           // {platform} is android or ios, so each phone is shown its own
@@ -196,18 +195,14 @@ window.GUIDE_CONTENT = (function () {
           // there is none, nobody sees a button that does nothing. Under the
           // steps, so the way on is the first thing on the screen.
           { type: 'video', src: 'assets/video/{platform}/connect-this-phone.mp4' },
-          { type: 'note', icon: 'bulb', title: 'ready_open_title', desc: 'ready_open_desc' },
-          faq,
         ],
       },
 
       // ── Connecting · the account is on another phone: scan the QR code. ──
       connect_other: {
         tone: 'primary',
-        icon: 'qr',
         title: 'connect_qr_title',
-        subtitle: 'connect_qr_desc',
-        meta: 'connect_time',
+        bar: true,
         blocks: [
           { type: 'video', src: 'assets/video/{platform}/connect-other-phone.mp4' },
           {
@@ -220,8 +215,6 @@ window.GUIDE_CONTENT = (function () {
             ],
           },
           { type: 'shot', image: 'assets/img/connect-qr.jpg' },
-          { type: 'note', icon: 'bulb', title: 'ready_open_title', desc: 'ready_open_desc' },
-          faq,
           { type: 'done' },
         ],
       },

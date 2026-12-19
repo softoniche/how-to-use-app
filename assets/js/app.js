@@ -836,6 +836,7 @@
   var ctaLabel = document.getElementById('cta-label');
   var ctaIcon = document.getElementById('cta-icon');
   var footnote = document.getElementById('footnote');
+  var barTitle = document.getElementById('bar-title');
 
   function cardIcon(name) {
     return '<span class="card__icon">' + icon(name) + '</span>';
@@ -954,6 +955,7 @@
       return !!screenDef(item.go);
     });
     if (!items.length) return '';
+    if (block.style === 'choice') return renderChoices(block, items);
     return (
       '<div class="options">' +
       label(block) +
@@ -974,6 +976,38 @@
         .join('') +
       '</div>'
     );
+  }
+
+  /**
+   * The ways to go, each asked as a question about the user, with its answer
+   * and a "See the steps" pill under it — so it reads as something to press,
+   * and as holding the steps.
+   */
+  function renderChoices(block, items) {
+    return (
+      '<div class="choices">' +
+      label(block) +
+      items
+        .map(function (item) {
+          return (
+            '<button class="choice" type="button" data-go="' + escapeHtml(item.go) + '">' +
+            '<span class="choice__head">' +
+            '<span class="choice__icon">' + icon(item.icon) + '</span>' +
+            '<span class="choice__title">' + text(item.title) + '</span>' +
+            '</span>' +
+            (item.desc ? '<span class="choice__desc">' + text(item.desc) + '</span>' : '') +
+            '<span class="choice__go"><span>' + text('see_steps') + '</span>' + icon('arrow') + '</span>' +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+
+  /** One quiet sentence, centred, with its icon. */
+  function renderLine(block) {
+    return '<p class="line">' + icon(block.icon || 'lock') + '<span>' + text(block.text) + '</span></p>';
   }
 
   function renderTrust(block) {
@@ -1013,18 +1047,15 @@
   }
 
   /**
-   * One screenshot at a time, with how far along the user is above it and the
-   * way on below it. On the last picture the way on becomes "Got it".
+   * One screenshot at a time, its instruction above it. Under it, ‹ and ›
+   * with a numbered circle per step between them: where the user is, and a
+   * way straight to any step. On the last picture › becomes a tick.
    */
   function renderSlides(block) {
     var items = visible(block.items);
     if (!items.length) return '';
     return (
       '<div class="stepper' + (items.length === 1 ? ' is-last' : '') + '" data-index="0">' +
-      '<div class="stepper__head">' +
-      '<span class="stepper__count">' + text('step_of', { n: 1, total: items.length }) + '</span>' +
-      '<span class="stepper__bar"><span class="stepper__fill" style="width:' + 100 / items.length + '%"></span></span>' +
-      '</div>' +
       '<ol class="slides__track track">' +
       items
         .map(function (item, i) {
@@ -1034,10 +1065,16 @@
         .join('') +
       '</ol>' +
       '<div class="stepper__nav">' +
-      '<button class="btn btn--quiet" type="button" data-slide="-1" aria-label="' + text('back') + '" disabled>' + icon('chevron', 'is-back') + '</button>' +
-      '<button class="btn btn--primary" type="button" data-slide="1">' +
-      '<span class="when-next">' + text('next') + '</span>' + icon('chevron', 'when-next is-forward') +
-      '<span class="when-done">' + text('got_it') + '</span>' + icon('check', 'when-done') +
+      '<button class="stepper__arrow" type="button" data-slide="-1" aria-label="' + text('back') + '" disabled>' + icon('chevron', 'is-back') + '</button>' +
+      '<div class="stepper__dots">' +
+      items
+        .map(function (item, i) {
+          return '<button class="stepper__dot' + (i === 0 ? ' is-active' : '') + '" type="button" data-step="' + i + '" aria-label="' + text('step_of', { n: i + 1, total: items.length }) + '">' + (i + 1) + '</button>';
+        })
+        .join('') +
+      '</div>' +
+      '<button class="stepper__arrow stepper__arrow--next" type="button" data-slide="1" aria-label="' + text('next') + '">' +
+      icon('chevron', 'when-next is-forward') + icon('check', 'when-done') +
       '</button>' +
       '</div>' +
       '</div>'
@@ -1143,6 +1180,7 @@
     list: renderList,
     shot: renderShot,
     note: renderNote,
+    line: renderLine,
     faq: renderFaq,
     done: renderDone,
   };
@@ -1163,7 +1201,7 @@
     section.setAttribute('aria-label', t(def.title || def.label));
     section.innerHTML =
       '<div class="screen__inner">' +
-      (def.title
+      (def.title && !def.bar
         ? '<header class="screen__header">' +
           (def.icon ? '<div class="screen__badge">' + icon(def.icon) + '</div>' : '') +
           '<h2 class="screen__title">' + text(def.title) + '</h2>' +
@@ -1270,8 +1308,10 @@
     }
 
     holder.classList.toggle('is-last', index === count - 1);
-    holder.querySelector('.stepper__count').textContent = t('step_of', { n: index + 1, total: count });
-    holder.querySelector('.stepper__fill').style.width = ((index + 1) / count) * 100 + '%';
+    each(holder.querySelectorAll('.stepper__dot'), function (dot, i) {
+      dot.classList.toggle('is-active', i === index);
+      dot.classList.toggle('is-done', i < index);
+    });
     holder.querySelector('[data-slide="-1"]').disabled = index === 0;
   }
 
@@ -1392,6 +1432,14 @@
     var atFirst = stack.length <= 1;
     brand.hidden = !atFirst;
     navBack.hidden = atFirst;
+    // A screen that puts its title in the bar: short, centred between back
+    // and close, with the back button down to its arrow to make room.
+    var top = stack[stack.length - 1];
+    var topDef = top ? screenDef(top.id) : null;
+    var inBar = !atFirst && !!topDef && !!topDef.bar;
+    barTitle.textContent = inBar ? t(topDef.title) : '';
+    barTitle.hidden = !inBar;
+    app.classList.toggle('has-bar-title', inBar);
     // The button that closes the guide, which only the app can act on. The
     // walkthrough has always offered it; a page of its own, read in a browser,
     // has nobody to tell — so it offers nothing to press.
@@ -1544,6 +1592,9 @@
         else showSlide(stepper, aimOf(stepper) + step);
         return;
       }
+
+      var stepDot = target.closest('[data-step]');
+      if (stepDot) { showSlide(stepDot.closest('.stepper'), Number(stepDot.getAttribute('data-step'))); return; }
 
       var dot = target.closest('[data-dot]');
       if (dot) { showSlide(dot.closest('.story'), Number(dot.getAttribute('data-dot'))); return; }
@@ -1842,6 +1893,7 @@
 
     document.getElementById('brand-name').textContent = APP_NAME;
     document.getElementById('back-label').textContent = t('back');
+    navBack.setAttribute('aria-label', t('back'));
     document.getElementById('lightbox-hint-text').textContent = t('pinch_hint');
     document.getElementById('lightbox-close').setAttribute('aria-label', t('done'));
 
