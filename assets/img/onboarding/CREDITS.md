@@ -16,4 +16,4 @@ are the same photos the Whatsi Saver store listing uses
 | profile.jpg | https://stocksnap.io/photo/woman-business-GATLQFNN0H |
 | status-hd.jpg | https://stocksnap.io/photo/family-portrait-BH2P7YCITZ |
 
-`status.jpg` and `view-once.jpg` predate this list.
+`status.jpg` predates this list.

@@ -32,16 +32,13 @@
 //   slides    one screenshot at a time, with ‹ › and a numbered dot per step
 //   steps     numbered instructions, each with an optional screenshot
 //   list      icon + title + description rows, each with an optional screenshot
-//   shot      one screenshot on its own
-//   note      a tip; `variant: 'safe'` paints it as reassurance
 //   line      one short sentence with an icon, quiet, centred
 //   faq       questions that open to their answer
 //   done      the "Got it" button that returns to where reading started
 //
 // Scenes (`scene` on a story page or a showcase item) are drawn by app.js.
 // The first-launch story: accounts · recovered · unseen · ghost_mode.
-// The home page's cards: deleted · status · ticks. Still there, unused:
-// status_anon · status_hd · profile · online · view_once.
+// The home page's cards: deleted · status · ticks.
 
 window.GUIDE_CONTENT = (function () {
   // The three things to know before connecting, in order.
@@ -199,82 +196,77 @@ window.GUIDE_CONTENT = (function () {
       },
 
       // ── Connecting · the account is on another phone: scan the QR code. ──
+      // The same stepper as above. The first picture is this phone; the rest
+      // are the other one, shown on the reader's own platform (the caption
+      // names both ways into Linked devices, since the other phone may not be).
       connect_other: {
         tone: 'primary',
         title: 'connect_qr_title',
         bar: true,
         blocks: [
-          { type: 'video', src: 'assets/video/{platform}/connect-other-phone.mp4' },
           {
-            type: 'steps',
+            type: 'slides',
             items: [
-              { title: 'add_account', desc: 'add_account_desc' },
-              { title: 'other_open_title', desc: 'other_open_desc' },
-              { title: 'other_scan_title', desc: 'other_scan_desc' },
-              { title: 'wait_title', desc: 'wait_desc' },
+              { image: 'assets/img/connection-steps/{platform}/qr-01-log-in-with-qr.jpg', text: 'qr_step_open' },
+              { image: 'assets/img/connection-steps/{platform}/qr-02-linked-devices.jpg', text: 'qr_step_linked' },
+              { image: 'assets/img/connection-steps/{platform}/qr-03-link-a-device.jpg', text: 'step_link_a_device' },
+              { image: 'assets/img/connection-steps/{platform}/qr-04-scan.jpg', text: 'qr_step_scan' },
             ],
           },
-          { type: 'shot', image: 'assets/img/connect-qr.jpg' },
-          { type: 'done' },
+          { type: 'video', src: 'assets/video/{platform}/connect-other-phone.mp4' },
         ],
       },
 
-      // ── Where deleted, edited and view-once messages end up. ──
+      // ── The three feature pages, opened from the home page's cards. ──
+      // The same stepper as connecting: the title in the top bar, then one
+      // picture of the app's own screen and one sentence per tap. A page with
+      // a single picture has no arrows to page through, just "Got it".
+
+      // Where deleted and edited messages end up.
       saved: {
         full: true,
         tone: 'primary',
-        icon: 'bookmark',
         title: 'toolbar_saved_title',
-        subtitle: 'saved_open_desc',
+        bar: true,
         blocks: [
-          {
-            type: 'steps',
-            items: [
-              { title: 'ready_open_title', desc: 'ready_open_desc' },
-              { title: 'saved_open_title', desc: 'saved_where_desc', image: 'assets/img/icon-saved.jpg' },
-              { title: 'saved_view_title', desc: 'saved_view_desc' },
-            ],
-          },
+          { type: 'slides', items: [{ image: 'assets/img/features/saved-messages.jpg', text: 'feat_saved_step' }] },
           { type: 'done' },
         ],
       },
 
-      // ── Saving a status. ──
+      // Saving a status.
       statuses: {
         full: true,
         tone: 'primary',
-        icon: 'download',
         title: 'status_title',
-        subtitle: 'status_subtitle',
+        bar: true,
         blocks: [
           {
-            type: 'steps',
+            type: 'slides',
             items: [
-              { title: 'status_tab_title', desc: 'status_tab_desc', image: 'assets/img/status-tab.jpg' },
-              { title: 'status_save_title', desc: 'status_save_desc', image: 'assets/img/status-save.jpg' },
+              { image: 'assets/img/features/status-tab.jpg', text: 'feat_status_tab' },
+              { image: 'assets/img/features/status-save.jpg', text: 'feat_status_save' },
             ],
           },
-          { type: 'done' },
         ],
       },
 
-      // ── The three buttons on top of a chat. ──
+      // The buttons on top of the account: Ghost mode first, since the card
+      // that opens this page is the one about blue ticks.
       toolbar: {
         full: true,
         tone: 'primary',
-        icon: 'sliders',
         title: 'toolbar_title',
-        subtitle: 'toolbar_subtitle',
+        bar: true,
         blocks: [
           {
-            type: 'list',
+            type: 'slides',
             items: [
-              { icon: 'moon', title: 'toolbar_ghost_title', desc: 'toolbar_ghost_desc', image: 'assets/img/icon-ghost.jpg' },
-              { icon: 'bookmark', title: 'toolbar_saved_title', desc: 'toolbar_saved_desc', image: 'assets/img/icon-saved.jpg' },
-              { icon: 'lock', title: 'toolbar_lock_title', desc: 'toolbar_lock_desc', image: 'assets/img/icon-keyboard.jpg' },
+              { image: 'assets/img/features/ghost-mode.jpg', text: 'feat_ghost_step' },
+              { image: 'assets/img/features/saved-messages.jpg', text: 'feat_saved_step' },
+              { image: 'assets/img/features/lock-keyboard.jpg', text: 'toolbar_lock_how' },
             ],
           },
-          { type: 'done' },
         ],
       },
     },
@@ -290,12 +282,10 @@ window.GUIDE_ICONS = {
   devices: '<rect x="2.8" y="4.4" width="9.4" height="15.2" rx="2.4"/><rect x="14.6" y="8.4" width="6.6" height="11.2" rx="2"/><path d="M6.4 17.2h2.2"/><path d="M17.2 17h1.4"/>',
   moon: '<path d="M20.2 14.8A8.6 8.6 0 0 1 9.2 3.8a8.6 8.6 0 1 0 11 11z"/>',
   clock: '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.2V12l3.2 1.9"/>',
-  eye: '<path d="M2.8 12S6.6 5.8 12 5.8 21.2 12 21.2 12 17.4 18.2 12 18.2 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.7"/>',
   download: '<path d="M12 3.8v10.4"/><path d="M8 10.3l4 4 4-4"/><path d="M5 19.4h14"/>',
   restore: '<path d="M20.3 12a8.4 8.4 0 1 1-2.6-6.1"/><path d="M20.4 4.2v4.7h-4.7"/>',
   lock: '<rect x="4.8" y="10.4" width="14.4" height="10.2" rx="2.6"/><path d="M8.4 10.4V7.7a3.6 3.6 0 0 1 7.2 0v2.7"/>',
   link: '<path d="M10.4 13.6a3.9 3.9 0 0 0 5.6 0l2.4-2.4a3.9 3.9 0 0 0-5.6-5.6l-1.3 1.3"/><path d="M13.6 10.4a3.9 3.9 0 0 0-5.6 0l-2.4 2.4a3.9 3.9 0 0 0 5.6 5.6l1.3-1.3"/>',
-  qr: '<rect x="3.6" y="3.6" width="6.4" height="6.4" rx="1.4"/><rect x="14" y="3.6" width="6.4" height="6.4" rx="1.4"/><rect x="3.6" y="14" width="6.4" height="6.4" rx="1.4"/><path d="M14 14h3.1v3.1H14z"/><path d="M20.4 14v.01M14 20.4v.01M17.4 20.4h3"/>',
   bookmark: '<path d="M6.8 4.6h10.4v15.4L12 16.4l-5.2 3.6V4.6z"/>',
   bulb: '<path d="M12 3.2a5.9 5.9 0 0 1 3.6 10.6c-.6.5-1 1.2-1.1 2H9.5c-.1-.8-.5-1.5-1.1-2A5.9 5.9 0 0 1 12 3.2z"/><path d="M9.7 18.6h4.6"/><path d="M10.7 21h2.6"/>',
   sliders: '<path d="M4 8.5h7.9"/><path d="M16.5 8.5h3.5"/><path d="M4 15.5h3.5"/><path d="M12.1 15.5H20"/><circle cx="14.2" cy="8.5" r="2.3"/><circle cx="9.8" cy="15.5" r="2.3"/>',
@@ -308,7 +298,6 @@ window.GUIDE_ICONS = {
   'eye-off': '<path d="M10.6 6A9.8 9.8 0 0 1 12 5.8c5.4 0 9.2 6.2 9.2 6.2a16 16 0 0 1-2.4 3"/><path d="M6.4 7.6A16 16 0 0 0 2.8 12s3.8 6.2 9.2 6.2a9 9 0 0 0 4.4-1.2"/><path d="M3.5 3.5l17 17"/><path d="M10 10a2.7 2.7 0 0 0 4 4"/>',
   ghost: '<path d="M5 20V11a7 7 0 0 1 14 0v9l-2.3-1.6L14.3 20 12 18.4 9.7 20l-2.4-1.6L5 20z"/><circle cx="9.5" cy="11" r="0.6"/><circle cx="14.5" cy="11" r="0.6"/>',
   blocked: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
-  'view-once': '<path d="M12 3a9 9 0 0 0 0 18"/><path d="M12 3a9 9 0 0 1 0 18" stroke-dasharray="1.6 3.2"/><path d="M11 9.5l1.5-1v7"/>',
   video: '<rect x="2.8" y="6.2" width="12.8" height="11.6" rx="2.6"/><path d="M15.6 10.4l5.6-3.4v10l-5.6-3.4"/>',
   call: '<path d="M6.4 3.6h3l1.6 4.2-2.2 1.5a11 11 0 0 0 5.9 5.9l1.5-2.2 4.2 1.6v3a1.8 1.8 0 0 1-1.9 1.8A16.6 16.6 0 0 1 4.6 5.5a1.8 1.8 0 0 1 1.8-1.9z"/>',
   ticks: '<path d="M1.8 12.6l3.6 3.6 7.4-8.4"/><path d="M10.4 16.2l1 .6 7.4-9"/>',

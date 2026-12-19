@@ -808,30 +808,6 @@ svg { display: block; }
 .scene--deleted .kept__tag,
 .scene--deleted .kept__text { grid-column: 1; }
 .kept__photo { grid-column: 2; grid-row: 1 / span 2; width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #c9b58a; }
-.kept--row { flex-direction: row; align-items: center; gap: 12px; padding: 12px; }
-.kept__thumb { flex: none; width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: #3a2416; }
-.kept__side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 13px;
-  font-weight: 600;
-}
-.pill .icon { width: 15px; height: 15px; }
-
-.bubble--once { align-items: center; min-width: 150px; padding: 12px 14px; }
-.bubble--once .bubble__time { margin-inline-start: auto; padding-inline-start: 12px; }
-.once-icon { color: var(--primary); transition: color 0.3s ease; }
-.once-icon .icon { width: 24px; height: 24px; }
-.once-icon.is-on { color: var(--on-surface-variant-low); }
-.once-label { font-size: 16px; font-weight: 500; }
-.once-label .swap__b { color: var(--on-surface-variant-low); }
 
 /* A status, on the photo it is about. Always light on dark: it is a photo. */
 .scene--status { padding: 10px; }
@@ -891,130 +867,6 @@ svg { display: block; }
 }
 .save .icon { width: 16px; height: 16px; stroke-width: 2.2; }
 .save.is-on { background: var(--primary); }
-
-/* Watching a status: on the owner's side the count of who saw it stays at 0. */
-.scene--status_anon,
-.scene--status_hd,
-.scene--profile { padding: 10px; }
-.unseen {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px 14px;
-  border-radius: 18px;
-  background: var(--surface-container);
-  color: var(--on-surface);
-  box-shadow: var(--shadow-float);
-}
-.unseen__label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--on-surface-variant-low);
-}
-.unseen__count { display: flex; align-items: center; gap: 12px; }
-.unseen__icon {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--surface-variant-low);
-  color: var(--on-surface-variant);
-}
-.unseen__icon .icon { width: 22px; height: 22px; }
-.unseen__text { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
-.unseen__zero { font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.unseen__never {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 12px;
-  border-radius: 12px;
-  background: var(--primary-container);
-  color: var(--primary-bold);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-.unseen__never .icon { width: 18px; height: 18px; color: var(--primary); }
-
-/* Saving a status: the badge that says it kept its quality. */
-.chip--hd { padding: 5px 10px; background: var(--primary); color: #fff; font-weight: 800; letter-spacing: 0.06em; }
-.quality {
-  align-self: center;
-  margin-top: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: rgba(16, 18, 21, 0.72);
-  font-size: 13px;
-  font-weight: 600;
-}
-.quality .icon { width: 15px; height: 15px; stroke-width: 2.4; color: var(--primary); }
-.quality + .save { margin-top: 0; }
-
-/* A profile photo, large, with the way to keep it under it. */
-.profile { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-.profile__frame { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 20px; background: #7a3b2a; }
-.profile__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
-.profile__frame .chip--hd { position: absolute; top: 12px; inset-inline-end: 12px; }
-.profile__row { flex: none; display: flex; align-items: center; gap: 12px; padding: 0 6px 6px; }
-.profile__row .chat__who { flex: 1; min-width: 0; }
-.save--solid { align-self: center; margin: 0; background: var(--primary-container); color: var(--primary-bold); }
-.save--solid.is-on { background: var(--primary); color: #fff; }
-
-/* How the user looks to others: no "online", the last seen left as it was. */
-.now {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 14px;
-  border-radius: 14px;
-  background: var(--surface-variant-low);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-.now small { margin-inline-start: auto; font-size: 12px; color: var(--on-surface-variant-low); }
-.now__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: now-pulse 1.6s ease-out infinite; }
-@keyframes now-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(var(--primary-rgb), 0.55); }
-  100% { box-shadow: 0 0 0 8px rgba(var(--primary-rgb), 0); }
-}
-.scene--online { justify-content: center; gap: 18px; padding: 18px 16px; }
-.scene--online .seen { align-items: stretch; }
-.scene--online .seen__label { align-self: center; padding: 0; }
-.presence {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 20px 14px 18px;
-  border: 1px solid var(--outline);
-  border-radius: 18px;
-}
-.presence__face { position: relative; margin-bottom: 8px; }
-.presence__photo { width: 92px; height: 92px; }
-.presence__dot {
-  position: absolute;
-  bottom: 4px;
-  inset-inline-end: 4px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--primary);
-  border: 3px solid var(--surface-container);
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-.presence__dot.is-on { opacity: 0; transform: scale(0.4); }
-.presence__name { font-size: 18px; font-weight: 700; }
-.presence__status { font-size: 14px; color: var(--on-surface-variant-low); text-align: center; }
-.presence__status > * { justify-content: center; }
-.presence__online { color: var(--primary); font-weight: 600; }
 
 /* Ghost mode, and what the other side sees. */
 .chat__body--ticks { gap: 20px; }
@@ -1349,7 +1201,6 @@ svg { display: block; }
   box-shadow: var(--shadow);
 }
 
-
 .slides__track {
   display: flex;
   gap: 14px;
@@ -1386,10 +1237,13 @@ svg { display: block; }
 .slide .shot img {
   display: inline-block;
   vertical-align: top;
+  /* Capped rather than set, so a tall phone screen and a wide crop of its
+     top bar both show whole: one meets the height, the other the width. */
   width: auto;
-  height: 340px;
-  height: min(44dvh, 400px);
-  max-height: none;
+  height: auto;
+  max-width: calc(100% - 24px);
+  max-height: 340px;
+  max-height: min(44dvh, 400px);
   border-radius: 20px;
   border: 5px solid #12161b;
   box-shadow: 0 12px 26px rgba(15, 20, 25, 0.22);
@@ -1556,25 +1410,6 @@ svg { display: block; }
   letter-spacing: 0.01em;
 }
 .shot__hint .icon { width: 15px; height: 15px; }
-
-.block--shot .shot { margin-top: 0; }
-
-/* ── Notes ──────────────────────────────────────────────────────────────── */
-
-.note {
-  display: flex;
-  gap: 12px;
-  padding: 14px 15px;
-  border-radius: var(--radius-card);
-  background: var(--surface-variant-low);
-}
-.note .icon { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--on-surface-variant); }
-.note__title { margin: 0; font-size: 14.5px; font-weight: 700; }
-.note__desc { margin: 3px 0 0; font-size: 14px; line-height: 1.45; color: var(--on-surface-variant); }
-
-/* Reassurance rather than a tip: the same green as the promise on the start. */
-.note--safe { background: rgba(var(--success-rgb), 0.09); border: 1px solid rgba(var(--success-rgb), 0.25); }
-.note--safe .icon { color: var(--success-bold); stroke-width: 2; }
 
 /* ── Questions ──────────────────────────────────────────────────────────── */
 
@@ -1759,7 +1594,7 @@ svg { display: block; }
   .stepper__dot { flex-basis: 36px; max-width: 36px; font-size: 14.5px; }
   .stepper__arrow { width: 56px; height: 56px; }
   /* A tablet has the height for a bigger phone picture. */
-  .slide .shot img { height: min(50dvh, 600px); }
+  .slide .shot img { max-height: min(50dvh, 600px); }
 }
 
 @media (min-width: 900px) {
@@ -1815,13 +1650,6 @@ svg { display: block; }
   .chat__body--ticks > .bubble:first-child { display: none; }
   .chat__body--ticks { gap: 14px; }
   .ghost { padding: 10px 12px; }
-  .scene--online { gap: 12px; padding: 12px 14px; }
-  .presence { padding: 12px 12px 10px; }
-  .presence__face { margin-bottom: 4px; }
-  .presence__photo { width: 64px; height: 64px; }
-  .presence__dot { width: 16px; height: 16px; bottom: 2px; inset-inline-end: 2px; }
-  .unseen { gap: 8px; padding: 10px 12px 12px; }
-  .unseen__zero { font-size: 32px; }
 }
 
 /* Small phones: the scene gives way to the words. */

@@ -282,7 +282,7 @@
   // ── The scenes: what the app does, as a moment from a chat ──────────────
 
   // Each one is a moment the user already knows from WhatsApp — a message
-  // deleted, a photo that opens once, a status, blue ticks — and then what the
+  // deleted, a status, blue ticks — and then what the
   // app does about it. They are drawn here rather than shipped as screenshots:
   // they read in the user's own language and cost nothing to download.
   //
@@ -452,7 +452,7 @@
   }
 
   /** How many beats each scene has before it starts again. */
-  var BEATS = { deleted: 4, view_once: 5, status: 4, status_anon: 4, status_hd: 4, ticks: 5, profile: 4, online: 4, privacy: 1, accounts: 1, recovered: 5, unseen: 4, ghost_mode: 5 };
+  var BEATS = { deleted: 4, status: 4, ticks: 5, privacy: 1, accounts: 1, recovered: 5, unseen: 4, ghost_mode: 5 };
   var BEAT = 1300;
 
   var SCENES = {
@@ -473,26 +473,6 @@
         '</span>'
       );
     },
-    view_once: function () {
-      return (
-        chatHead('Mike', 'info', null) +
-        '<span class="chat__body">' +
-        '<span class="bubble bubble--once">' +
-        '<span class="once-icon" data-on="1">' + icon('view-once') + '</span>' +
-        swap(text('ob_photo'), text('ob_opened'), 1, 'once-label') +
-        '<small class="bubble__time">7:51</small>' +
-        '</span>' +
-        arrowDown(2) +
-        '<span class="kept kept--row reveal" data-on="2">' +
-        photo('assets/img/onboarding/view-once.jpg', 'kept__thumb') +
-        '<span class="kept__side">' +
-        '<span class="kept__tag">' + icon('bookmark') + text('ob_saved') + '</span>' +
-        '<span class="pill">' + icon('eye') + text('demo_view_again') + '</span>' +
-        '</span>' +
-        '</span>' +
-        '</span>'
-      );
-    },
     status: function () {
       return (
         '<span class="status">' +
@@ -500,71 +480,6 @@
         statusTop('Emma', 'emma', '<span class="chip">' + icon('eye-off') + text('ob_unseen') + '</span>') +
         '<span class="save" data-on="2">' +
         swap(icon('download') + text('save_to_gallery'), icon('check') + text('saved_to_gallery'), 2) +
-        '</span>' +
-        '</span>'
-      );
-    },
-    // Watching a status while, on its owner's phone, the count of who has
-    // seen it stays at zero: the one number that says nobody knows.
-    status_anon: function () {
-      return (
-        '<span class="status">' +
-        photo('assets/img/onboarding/status.jpg', 'status__photo') +
-        statusTop('Emma', 'emma', '<span class="chip">' + icon('eye-off') + text('ob_unseen') + '</span>') +
-        '<span class="unseen reveal" data-on="1">' +
-        '<span class="unseen__label">' + text('ob_they_see') + '</span>' +
-        '<span class="unseen__count">' +
-        '<span class="unseen__icon">' + icon('eye-off') + '</span>' +
-        '<span class="unseen__text">' + text('ob_viewers') + '</span>' +
-        '<b class="unseen__zero">0</b>' +
-        '</span>' +
-        '<span class="unseen__never reveal" data-on="2">' + icon('ghost') + '<span>' + text('ob_never_know', { name: 'Emma' }) + '</span></span>' +
-        '</span>' +
-        '</span>'
-      );
-    },
-    // Saving a status as it was posted, not a screenshot of it.
-    status_hd: function () {
-      return (
-        '<span class="status">' +
-        photo('assets/img/onboarding/status-hd.jpg', 'status__photo') +
-        statusTop('Mia', 'mia', '<span class="chip chip--hd reveal" data-on="2">HD</span>') +
-        '<span class="quality reveal" data-on="2">' + icon('check') + text('ob_original') + '</span>' +
-        '<span class="save" data-on="1">' +
-        swap(icon('download') + text('save_to_gallery'), icon('check') + text('saved_to_gallery'), 1) +
-        '</span>' +
-        '</span>'
-      );
-    },
-    // Someone's profile photo, kept at the size it was uploaded.
-    profile: function () {
-      return (
-        '<span class="profile">' +
-        '<span class="profile__frame">' +
-        photo('assets/img/onboarding/profile.jpg', 'profile__photo') +
-        '<span class="chip chip--hd reveal" data-on="2">HD</span>' +
-        '</span>' +
-        '<span class="profile__row">' +
-        '<span class="chat__who"><b>Sophie</b><small>' + text('ob_profile_photo') + '</small></span>' +
-        '<span class="save save--solid" data-on="1">' +
-        swap(icon('download') + text('ob_download_hd'), icon('check') + text('saved_to_gallery'), 1) +
-        '</span>' +
-        '</span>' +
-        '</span>'
-      );
-    },
-    // How the user looks to everyone else while they use the app.
-    online: function () {
-      return (
-        // The point of it: in the app right now, and yet not online to anyone.
-        '<span class="now"><i class="now__dot"></i><span>' + text('ob_using_now') + '</span><small>9:41</small></span>' +
-        ghostRow(1) +
-        '<span class="seen">' +
-        '<span class="seen__label">' + text('ob_they_see') + '</span>' +
-        '<span class="presence">' +
-        '<span class="presence__face">' + avatar('Alex', 'info', 'alex', 'presence__photo') + '<i class="presence__dot" data-on="1"></i></span>' +
-        '<b class="presence__name">Alex</b>' +
-        swap('<span class="presence__online">' + text('ob_online') + '</span>', text('ob_last_seen'), 1, 'presence__status') +
         '</span>' +
         '</span>'
       );
@@ -1064,6 +979,8 @@
         })
         .join('') +
       '</ol>' +
+      // One picture is nothing to page through: no arrows, no lone "1".
+      (items.length === 1 ? '' :
       '<div class="stepper__nav">' +
       '<button class="stepper__arrow" type="button" data-slide="-1" aria-label="' + text('back') + '" disabled>' + icon('chevron', 'is-back') + '</button>' +
       '<div class="stepper__dots">' +
@@ -1076,7 +993,7 @@
       '<button class="stepper__arrow stepper__arrow--next" type="button" data-slide="1" aria-label="' + text('next') + '">' +
       icon('chevron', 'when-next is-forward') + icon('check', 'when-done') +
       '</button>' +
-      '</div>' +
+      '</div>') +
       '</div>'
     );
   }
@@ -1126,20 +1043,6 @@
     );
   }
 
-  function renderShot(block) {
-    return '<div class="block--shot">' + shot(block.image, block.title) + '</div>';
-  }
-
-  function renderNote(block) {
-    return (
-      '<div class="note' + (block.variant ? ' note--' + block.variant : '') + '">' +
-      icon(block.icon || 'bulb') +
-      '<div><p class="note__title">' + text(block.title) + '</p>' +
-      '<p class="note__desc">' + text(block.desc) + '</p></div>' +
-      '</div>'
-    );
-  }
-
   function renderFaq(block) {
     return (
       '<div class="faq">' +
@@ -1178,8 +1081,6 @@
     slides: renderSlides,
     steps: renderSteps,
     list: renderList,
-    shot: renderShot,
-    note: renderNote,
     line: renderLine,
     faq: renderFaq,
     done: renderDone,
@@ -1312,7 +1213,8 @@
       dot.classList.toggle('is-active', i === index);
       dot.classList.toggle('is-done', i < index);
     });
-    holder.querySelector('[data-slide="-1"]').disabled = index === 0;
+    var back = holder.querySelector('[data-slide="-1"]');
+    if (back) back.disabled = index === 0;
   }
 
   function wireTracks(section) {
